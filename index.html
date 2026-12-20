@@ -301,7 +301,8 @@ import { MeshoptDecoder } from 'https://esm.sh/three@0.158.0/examples/jsm/libs/m
   plainTex.repeat.set(80 / 406, 800 / 881);
   plainTex.offset.set(305 / 406, 34 / 881);
   var plainMat = new THREE.MeshStandardMaterial({ roughness: 0.75, metalness: 0, color: 0xb06a3b });
-  var fabricMat = new THREE.MeshStandardMaterial({ roughness: 0.95, metalness: 0, color: 0xf4f4f2 });
+  var fabricMat = new THREE.MeshStandardMaterial({ roughness: 0.6, metalness: 0, color: 0xffffff, emissive: 0x9a9a9a });
+  var whiteTagMat = new THREE.MeshStandardMaterial({ roughness: 0.6, metalness: 0, color: 0xffffff, emissive: 0x9a9a9a });
 
   var corkN = loader.load(ASSETS + 'assets/cork_n.jpg');
   corkN.wrapS = corkN.wrapT = THREE.RepeatWrapping; corkN.repeat.set(1 / 10, 1 / 10);
@@ -350,6 +351,17 @@ import { MeshoptDecoder } from 'https://esm.sh/three@0.158.0/examples/jsm/libs/m
   tex(TAG, function () {
     tagTopMat.map = tagTex; tagTopMat.color.set(0xffffff); tagTopMat.needsUpdate = true;
     plainTex.needsUpdate = true; plainMat.map = plainTex; plainMat.color.set(0xffffff); plainMat.needsUpdate = true;
+    var img = tagTex.image, cv = document.createElement('canvas');
+    cv.width = img.width; cv.height = img.height;
+    var cx = cv.getContext('2d');
+    cx.fillStyle = '#ffffff'; cx.fillRect(0, 0, cv.width, cv.height);
+    cx.globalCompositeOperation = 'multiply'; cx.globalAlpha = 0.4;
+    cx.filter = 'grayscale(1) brightness(1.25) contrast(1.6)'; cx.drawImage(img, 0, 0);
+    cx.globalAlpha = 1; cx.globalCompositeOperation = 'source-over'; cx.filter = 'none';
+    var wt = new THREE.CanvasTexture(cv);
+    wt.colorSpace = THREE.SRGBColorSpace;
+    ['wrapS', 'wrapT', 'repeat', 'offset', 'rotation', 'center'].forEach(function (k) { if (tagTex[k] && tagTex[k].clone) wt[k] = tagTex[k].clone(); else wt[k] = tagTex[k]; });
+    whiteTagMat.map = wt; whiteTagMat.emissiveMap = wt; whiteTagMat.color.set(0xffffff); whiteTagMat.needsUpdate = true; invalidate();
   });
   pivot.position.y = 0.1;
 
@@ -671,7 +683,7 @@ import { MeshoptDecoder } from 'https://esm.sh/three@0.158.0/examples/jsm/libs/m
     var img = t.image, cv = document.createElement('canvas');
     cv.width = img.width; cv.height = img.height;
     var ctx = cv.getContext('2d');
-    ctx.filter = 'blur(' + Math.round(img.width * 0.004) + 'px) brightness(0.45)';
+    ctx.filter = 'blur(' + Math.max(3, Math.round(img.width * 0.006)) + 'px) brightness(0.45)';
     ctx.drawImage(img, 0, 0);
     var st = new THREE.CanvasTexture(cv);
     st.colorSpace = THREE.SRGBColorSpace;
@@ -739,14 +751,14 @@ import { MeshoptDecoder } from 'https://esm.sh/three@0.158.0/examples/jsm/libs/m
     } else if (tagKind !== 'print') {
       var TT = 0.08, TW = 2, TH = 4.5, UNDER = 1.2, zc = h / 2 - 2 - TH / 2;
       var E = tagSideMat, tagTopMat0 = tagTopMat, plainMat0 = plainMat;
-      if (tagKind === 'fabric') { E = fabricMat; tagTopMat = fabricMat; plainMat = fabricMat; }
+      if (tagKind === 'fabric') { E = fabricMat; tagTopMat = whiteTagMat; plainMat = fabricMat; }
       tag = new THREE.Group();
       var top = new THREE.Mesh(new THREE.BoxGeometry(TW + TT, TT, TH), [E, E, tagTopMat, E, E, E]);
-      top.position.set(w / 2 + TT - (TW + TT) / 2, THICK + TT / 2, zc);
+      top.position.set(w / 2 + TT - (TW + TT) / 2, THICK + TT / 2 + 0.006, zc);
       var side = new THREE.Mesh(new THREE.BoxGeometry(TT, THICK + 2 * TT, TH), [plainMat, E, E, E, E, E]);
-      side.position.set(w / 2 + TT / 2, THICK / 2, zc);
+      side.position.set(w / 2 + TT / 2 + 0.006, THICK / 2, zc);
       var under = new THREE.Mesh(new THREE.BoxGeometry(UNDER + TT, TT, TH), [E, E, E, plainMat, E, E]);
-      under.position.set(w / 2 + TT - (UNDER + TT) / 2, -TT / 2, zc);
+      under.position.set(w / 2 + TT - (UNDER + TT) / 2, -TT / 2 - 0.006, zc);
       [top, side, under].forEach(function (m) { m.castShadow = true; tag.add(m); });
       tagTopMat = tagTopMat0; plainMat = plainMat0;
     } else {
