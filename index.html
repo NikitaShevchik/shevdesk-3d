@@ -19,11 +19,11 @@
   .sdc__embedbar { display: none; }
   .sdc__about { position: absolute; right: 14px; bottom: 14px; z-index: 4; }
   .sdc__q { width: 34px; height: 34px; border-radius: 50%; border: 1px solid rgba(255,255,255,.25); background: rgba(255,255,255,.1); color: #fff; font: 600 16px/32px inherit; font-family: inherit; cursor: pointer; backdrop-filter: blur(6px); }
-  .sdc__card { position: absolute; right: 0; bottom: 44px; width: 300px; padding: 16px 16px 12px; border-radius: 14px; background: rgba(255,255,255,.97); color: #222; font-size: 13px; line-height: 1.45; box-shadow: 0 12px 40px rgba(0,0,0,.35); opacity: 0; transform: translateY(6px); pointer-events: none; transition: opacity .2s, transform .2s; }
-  .sdc__card b { font-size: 15px; }
-  .sdc__card p { margin: 8px 0 0; }
+  .sdc__card { position: absolute; right: 0; bottom: 44px; width: 250px; padding: 13px 14px 10px; border-radius: 12px; background: rgba(255,255,255,.97); color: #222; font-size: 11px; line-height: 1.45; box-shadow: 0 12px 40px rgba(0,0,0,.35); opacity: 0; transform: translateY(6px); pointer-events: none; transition: opacity .2s, transform .2s; }
+  .sdc__card b { font-size: 13px; }
+  .sdc__card p { margin: 6px 0 0; }
   .sdc__card a { color: #222; text-decoration: underline; }
-  .sdc__card small { display: block; margin-top: 12px; padding-top: 10px; border-top: 1px solid #eee; font-size: 10px; line-height: 1.4; color: #888; }
+  .sdc__card small { display: block; margin-top: 9px; padding-top: 8px; border-top: 1px solid #eee; font-size: 7.5px; line-height: 1.4; color: #999; }
   .sdc__about:hover .sdc__card, .sdc__about.is-open .sdc__card { opacity: 1; transform: none; pointer-events: auto; }
   .sdc--embed { height: 100vh; min-height: 0; }
   .sdc--embed .sdc__panel { display: none; }
@@ -78,8 +78,8 @@
       <div class="sdc__card">
         <b>3D-конструктор Shev Desk</b>
         <p>Разработка Shev Desk, 2026. Покрутите коврик на разных столах — размеры ноутбука, клавиатуры и мышки реальные, так проще понять, как он ляжет у вас.</p>
-        <p>Открытый код: <a href="https://github.com/NikitaShevchik/shevdesk-3d" target="_blank" rel="noopener">github.com/NikitaShevchik/shevdesk-3d</a></p>
-        <p>Хотите такой же 3D-конструктор для своего магазина? Пишите на <a href="mailto:contact@shevdesk.com">contact@shevdesk.com</a></p>
+        <p>Открытый код — <a href="https://github.com/NikitaShevchik/shevdesk-3d" target="_blank" rel="noopener">GitHub</a></p>
+        <p>Хотите такой же 3D-конструктор для своего магазина? Пишите:<br><a href="mailto:contact@shevdesk.com">contact@shevdesk.com</a></p>
         <small>3D-модели: MacBook Pro — jackbaeten, Magic Mouse — Umezawa, Magic Keyboard — infohack (CC BY 4.0, Sketchfab). Текстуры, окружение, растение и лампа — Poly Haven, пробка — ambientCG (CC0). three.js (MIT). Apple, MacBook и Magic Mouse — товарные знаки Apple Inc.</small>
       </div>
     </div>
@@ -160,7 +160,7 @@ import { MeshoptDecoder } from 'https://esm.sh/three@0.158.0/examples/jsm/libs/m
   var COLORS = {
     'Антрацит': { tex: ASSETS + 'assets/anthracite.jpg', base: 0x333333, side: 0x262626, tag: 'print' },
     'Мрамор': { tex: ASSETS + 'assets/marble.jpg', base: 0xc4c3c3, side: 0x8f8e8e, tag: 'leather' },
-    'Розовый': { tex: ASSETS + 'assets/marble.jpg', base: 0xf19aa8, side: 0xb86a78, tag: 'fabric', filter: 'grayscale(1) brightness(1.5) contrast(0.5)', mul: '#f78ea1' },
+    'Розовый': { tex: ASSETS + 'assets/pink.jpg', base: 0xf88a9c, side: 0xc86a7a, tag: 'fabric', tile: [67, 27] },
     'Белый': { tex: ASSETS + 'assets/marble.jpg', base: 0xf3f3f1, side: 0xc9c9c6, tag: 'fabric', filter: 'grayscale(1) brightness(1.55) contrast(0.45)' }
   };
 
@@ -703,6 +703,7 @@ import { MeshoptDecoder } from 'https://esm.sh/three@0.158.0/examples/jsm/libs/m
     tex(c.tex, function (t0) {
       if (color !== name) return;
       var t = variantTex(name, t0);
+      if (c.tile) { t.wrapS = t.wrapT = THREE.MirroredRepeatWrapping; t.needsUpdate = true; }
       topMat.map = t; topMat.color.set(0xffffff); topMat.needsUpdate = true;
       var ct = t.clone(); ct.needsUpdate = true; ct.repeat.set(1 / 45, 1 / 45); ct.offset.set(0.5, 0.5);
       coasterTop.map = ct; coasterTop.needsUpdate = true;
@@ -727,7 +728,9 @@ import { MeshoptDecoder } from 'https://esm.sh/three@0.158.0/examples/jsm/libs/m
     else coasters.position.set(0, 0, 0);
 
     var cover = Math.max(w, h);
-    if (topMat.map) { topMat.map.repeat.set(1 / cover, 1 / cover); topMat.map.offset.set(0.5, 0.5); }
+    var tile = COLORS[color].tile;
+    if (topMat.map && tile) { topMat.map.repeat.set(1 / tile[0], 1 / tile[1]); topMat.map.offset.set(0, 0); }
+    else if (topMat.map) { topMat.map.repeat.set(1 / cover, 1 / cover); topMat.map.offset.set(0.5, 0.5); }
     if (sideMat.map) { sideMat.map.repeat.set(1 / 12, 1 / 40); }
 
     var tagKind = COLORS[color].tag;
