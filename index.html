@@ -538,7 +538,7 @@ import { MeshoptDecoder } from 'https://esm.sh/three@0.158.0/examples/jsm/libs/m
       layoutRoom();
     }, undefined, function () { console.log('MODEL missing', url); });
   }
-  fitModel(ASSETS + 'models/keyboard.glb', keyboard, 27.9, 0);
+  fitModel(ASSETS + 'models/keyboard.glb', keyboard, 41.9, 0);
   fitModel(ASSETS + 'models/mouse.glb', mouse, 11.4, -Math.PI / 2);
   laptop.userData.depth = 24.8;
   room.add(laptop);
@@ -720,11 +720,11 @@ import { MeshoptDecoder } from 'https://esm.sh/three@0.158.0/examples/jsm/libs/m
       laptop.position.set(w >= 90 ? w * 0.12 : 0, 0, -h / 2 - 7 - LD / 2);
     }
     if (w >= 50 && h >= 20) {
-      var kx = -Math.min(8, w * 0.1);
+      var kx = -Math.min(10, w * 0.12);
       keyboard.position.set(kx, py, Math.min(h * 0.06, 3));
-      mouse.position.set(kx + 14 + 9, py, Math.min(h * 0.06, 3));
+      mouse.position.set(kx + 21 + 9, py, Math.min(h * 0.06, 3));
     } else {
-      keyboard.position.set(-w / 2 - 19, 0, 0);
+      keyboard.position.set(-w / 2 - 26, 0, 0);
       mouse.position.set(0, py, 0);
     }
     ensureDecor(sceneName);
