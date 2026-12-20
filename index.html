@@ -155,13 +155,13 @@ import { MeshoptDecoder } from 'https://esm.sh/three@0.158.0/examples/jsm/libs/m
   var THICK = 0.3;
   var PRICE_MULT = 1.1;
   var ASSETS = window.SDC_ASSETS || '';
-  var TAG = ASSETS + 'assets/tag.jpg';
-  var PRINT = ASSETS + 'assets/print.png';
+  var TAG = ASSETS + 'assets/tag.webp';
+  var PRINT = ASSETS + 'assets/print.webp';
   var COLORS = {
-    'Антрацит': { tex: ASSETS + 'assets/anthracite.jpg', base: 0x333333, side: 0x262626, tag: 'print' },
-    'Мрамор': { tex: ASSETS + 'assets/marble.jpg', base: 0xc4c3c3, side: 0x8f8e8e, tag: 'leather' },
-    'Розовый': { tex: ASSETS + 'assets/pink.jpg', base: 0xf88a9c, side: 0xc86a7a, tag: 'fabric', tile: [67, 27] },
-    'Белый': { tex: ASSETS + 'assets/marble.jpg', base: 0xf3f3f1, side: 0xc9c9c6, tag: 'fabric', filter: 'grayscale(1) brightness(1.55) contrast(0.45)' }
+    'Антрацит': { tex: ASSETS + 'assets/anthracite.webp', base: 0x333333, side: 0x262626, tag: 'print' },
+    'Мрамор': { tex: ASSETS + 'assets/marble.webp', base: 0xc4c3c3, side: 0x8f8e8e, tag: 'leather' },
+    'Розовый': { tex: ASSETS + 'assets/pink.webp', base: 0xf88a9c, side: 0xc86a7a, tag: 'fabric', tile: [67, 27] },
+    'Белый': { tex: ASSETS + 'assets/marble.webp', base: 0xf3f3f1, side: 0xc9c9c6, tag: 'fabric', filter: 'grayscale(1) brightness(1.55) contrast(0.45)' }
   };
 
   var stage = document.getElementById('sdcStage');
@@ -304,10 +304,10 @@ import { MeshoptDecoder } from 'https://esm.sh/three@0.158.0/examples/jsm/libs/m
   var fabricMat = new THREE.MeshStandardMaterial({ roughness: 0.6, metalness: 0, color: 0xffffff, emissive: 0x9a9a9a });
   var whiteTagMat = new THREE.MeshStandardMaterial({ roughness: 0.6, metalness: 0, color: 0xffffff, emissive: 0x9a9a9a });
 
-  var corkN = loader.load(ASSETS + 'assets/cork_n.jpg');
+  var corkN = loader.load(ASSETS + 'assets/cork_n.webp');
   corkN.wrapS = corkN.wrapT = THREE.RepeatWrapping; corkN.repeat.set(1 / 10, 1 / 10);
   var corkMat = new THREE.MeshStandardMaterial({ color: 0xd09a68, normalMap: corkN, normalScale: new THREE.Vector2(0.6, 0.6), roughness: 0.92, metalness: 0 });
-  loader.load(ASSETS + 'assets/cork.jpg', function (t) {
+  loader.load(ASSETS + 'assets/cork.webp', function (t) {
     var cv = document.createElement('canvas'); cv.width = t.image.width; cv.height = t.image.height;
     var cx = cv.getContext('2d');
     cx.filter = 'grayscale(1) brightness(1.55) contrast(1.4)'; cx.drawImage(t.image, 0, 0); cx.filter = 'none';

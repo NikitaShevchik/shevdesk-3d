@@ -5,7 +5,7 @@
 | models/macbook.glb | "MacBook Pro M3 16-inch 2024" by jackbaeten (Sketchfab), rigged by william-laverty | CC BY 4.0 |
 | models/mouse.glb | "Apple Magic Mouse" by Umezawa (Sketchfab) | CC BY 4.0 |
 | models/keyboard.glb | "Apple Magic Keyboard" by infohack (Sketchfab) | CC BY 4.0 |
-| assets/cork.jpg, assets/cork_n.jpg | Cork001, ambientCG.com | CC0 |
+| assets/cork.webp, assets/cork_n.webp | Cork001, ambientCG.com | CC0 |
 | props/*.glb (compressed), wood textures and HDRI (loaded at runtime) | Poly Haven | CC0 |
 | three.js (loaded from esm.sh) | three.js authors | MIT |
 
