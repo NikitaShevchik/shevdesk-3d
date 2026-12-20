@@ -702,7 +702,8 @@ import { MeshoptDecoder } from 'https://esm.sh/three@0.158.0/examples/jsm/libs/m
     invalidate();
     if (sceneName === 'studio') return;
     var w = +wIn.value, h = +hIn.value, cfg = SCENES[sceneName];
-    var DW = Math.max(w + (KIND === 'bundle' ? 200 : 150), 180), DD = Math.max(h + 140, 160);
+    var aw = EMBED ? w : Math.max(w, +wIn.max), ah = EMBED ? h : Math.max(h, +hIn.max);
+    var DW = Math.max(aw + (KIND === 'bundle' ? 200 : 150), 180), DD = Math.max(ah + 140, 160);
     desk.scale.set(DW, 1, DD);
     desk.position.set(KIND === 'bundle' ? 26 : 0, 0, -14);
     var m = deskMat(cfg);
@@ -733,7 +734,7 @@ import { MeshoptDecoder } from 'https://esm.sh/three@0.158.0/examples/jsm/libs/m
     Object.keys(decorItems).forEach(function (k) {
       var it = decorItems[k]; if (!it.obj) return;
       it.obj.visible = it.scene === sceneName;
-      var p = anchorPos(it.def, w, h);
+      var p = anchorPos(it.def, aw, ah);
       it.obj.position.set(p[0], onPad(p[0], p[1]) ? py : 0, p[1]);
       it.obj.rotation.y = it.def.r || 0;
     });
