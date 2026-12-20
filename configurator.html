@@ -177,6 +177,45 @@ import { MeshoptDecoder } from 'https://esm.sh/three@0.158.0/examples/jsm/libs/m
   };
 
   var stage = document.getElementById('sdcStage');
+  var NATIVE_FILTER = (function () {
+    try {
+      var c = document.createElement('canvas'); c.width = c.height = 1;
+      var x = c.getContext('2d'); if (!('filter' in x)) return false;
+      x.filter = 'invert(1)'; x.fillStyle = '#fff'; x.fillRect(0, 0, 1, 1);
+      return x.getImageData(0, 0, 1, 1).data[0] < 128;
+    } catch (e) { return false; }
+  })();
+  function drawF(cx, img, f) {
+    if (NATIVE_FILTER) { cx.filter = f; cx.drawImage(img, 0, 0); cx.filter = 'none'; return; }
+    var w = img.width, h = img.height, t = document.createElement('canvas'); t.width = w; t.height = h;
+    var tx = t.getContext('2d'), ops = [], re = /(\w[\w-]*)\(([\d.]+)(px)?\)/g, m;
+    while ((m = re.exec(f))) ops.push([m[1], +m[2]]);
+    var blur = 0; ops.forEach(function (o) { if (o[0] === 'blur') blur = o[1]; });
+    if (blur) {
+      var k = Math.max(2, Math.round(blur * 1.5)), sw = Math.max(1, Math.round(w / k)), sh = Math.max(1, Math.round(h / k));
+      var sm = document.createElement('canvas'); sm.width = sw; sm.height = sh;
+      var sx = sm.getContext('2d'); sx.imageSmoothingQuality = 'high'; sx.drawImage(img, 0, 0, sw, sh);
+      tx.imageSmoothingQuality = 'high'; tx.drawImage(sm, 0, 0, w, h);
+    } else tx.drawImage(img, 0, 0);
+    try {
+      var d = tx.getImageData(0, 0, w, h), a = d.data;
+      for (var i = 0; i < a.length; i += 4) {
+        var r = a[i], g = a[i + 1], b = a[i + 2];
+        for (var j = 0; j < ops.length; j++) {
+          var n = ops[j][0], v = ops[j][1];
+          if (n === 'grayscale') { var l = 0.2126 * r + 0.7152 * g + 0.0722 * b; r = r + (l - r) * v; g = g + (l - g) * v; b = b + (l - b) * v; }
+          else if (n === 'invert') { r = r + (255 - 2 * r) * v; g = g + (255 - 2 * g) * v; b = b + (255 - 2 * b) * v; }
+          else if (n === 'contrast') { r = (r - 127.5) * v + 127.5; g = (g - 127.5) * v + 127.5; b = (b - 127.5) * v + 127.5; }
+          else if (n === 'brightness') { r *= v; g *= v; b *= v; }
+          else continue;
+          r = r < 0 ? 0 : r > 255 ? 255 : r; g = g < 0 ? 0 : g > 255 ? 255 : g; b = b < 0 ? 0 : b > 255 ? 255 : b;
+        }
+        a[i] = r; a[i + 1] = g; a[i + 2] = b;
+      }
+      tx.putImageData(d, 0, 0);
+    } catch (e) {}
+    cx.drawImage(t, 0, 0);
+  }
   var wIn = document.getElementById('sdcW'), hIn = document.getElementById('sdcH');
   var wOut = document.getElementById('sdcWv'), hOut = document.getElementById('sdcHv');
   var dims = document.getElementById('sdcDims'), priceEl = document.getElementById('sdcPrice');
@@ -307,7 +346,7 @@ import { MeshoptDecoder } from 'https://esm.sh/three@0.158.0/examples/jsm/libs/m
   loader.load(ASSETS + 'assets/cork.webp', function (t) {
     var cv = document.createElement('canvas'); cv.width = t.image.width; cv.height = t.image.height;
     var cx = cv.getContext('2d');
-    cx.filter = 'grayscale(1) brightness(1.55) contrast(1.4)'; cx.drawImage(t.image, 0, 0); cx.filter = 'none';
+    drawF(cx, t.image, 'grayscale(1) brightness(1.55) contrast(1.4)');
     cx.globalCompositeOperation = 'multiply'; cx.fillStyle = '#c38d5f'; cx.fillRect(0, 0, cv.width, cv.height);
     var ct = new THREE.CanvasTexture(cv);
     ct.colorSpace = THREE.SRGBColorSpace; ct.wrapS = ct.wrapT = THREE.RepeatWrapping; ct.repeat.set(1 / 10, 1 / 10);
@@ -353,8 +392,8 @@ import { MeshoptDecoder } from 'https://esm.sh/three@0.158.0/examples/jsm/libs/m
     var cx = cv.getContext('2d');
     cx.fillStyle = '#ffffff'; cx.fillRect(0, 0, cv.width, cv.height);
     cx.globalCompositeOperation = 'multiply'; cx.globalAlpha = 0.4;
-    cx.filter = 'grayscale(1) brightness(1.25) contrast(1.6)'; cx.drawImage(img, 0, 0);
-    cx.globalAlpha = 1; cx.globalCompositeOperation = 'source-over'; cx.filter = 'none';
+    drawF(cx, img, 'grayscale(1) brightness(1.25) contrast(1.6)');
+    cx.globalAlpha = 1; cx.globalCompositeOperation = 'source-over';
     var wt = new THREE.CanvasTexture(cv);
     wt.colorSpace = THREE.SRGBColorSpace;
     ['wrapS', 'wrapT', 'repeat', 'offset', 'rotation', 'center'].forEach(function (k) { if (tagTex[k] && tagTex[k].clone) wt[k] = tagTex[k].clone(); else wt[k] = tagTex[k]; });
@@ -408,7 +447,7 @@ import { MeshoptDecoder } from 'https://esm.sh/three@0.158.0/examples/jsm/libs/m
       var t = loader.load(base + d[1], function () {
         if (filter && d[2]) {
           var cv = document.createElement('canvas'); cv.width = t.image.width; cv.height = t.image.height;
-          var cx = cv.getContext('2d'); cx.filter = filter; cx.drawImage(t.image, 0, 0);
+          var cx = cv.getContext('2d'); drawF(cx, t.image, filter);
           t.image = cv; t.needsUpdate = true;
         }
         m.needsUpdate = true;
@@ -751,8 +790,7 @@ import { MeshoptDecoder } from 'https://esm.sh/three@0.158.0/examples/jsm/libs/m
     var img = t.image, cv = document.createElement('canvas');
     cv.width = img.width; cv.height = img.height;
     var ctx = cv.getContext('2d');
-    ctx.filter = 'blur(' + Math.max(3, Math.round(img.width * 0.006)) + 'px) brightness(0.45)';
-    ctx.drawImage(img, 0, 0);
+    drawF(ctx, img, 'blur(' + Math.max(3, Math.round(img.width * 0.006)) + 'px) brightness(0.45)');
     var st = new THREE.CanvasTexture(cv);
     st.colorSpace = THREE.SRGBColorSpace;
     st.wrapS = st.wrapT = THREE.RepeatWrapping;
@@ -768,7 +806,7 @@ import { MeshoptDecoder } from 'https://esm.sh/three@0.158.0/examples/jsm/libs/m
     var img = t.image, cv = document.createElement('canvas');
     cv.width = img.width; cv.height = img.height;
     var cx = cv.getContext('2d');
-    cx.filter = c.filter; cx.drawImage(img, 0, 0); cx.filter = 'none';
+    drawF(cx, img, c.filter);
     if (c.mul) { cx.globalCompositeOperation = 'multiply'; cx.fillStyle = c.mul; cx.fillRect(0, 0, cv.width, cv.height); }
     var v = new THREE.CanvasTexture(cv);
     v.colorSpace = THREE.SRGBColorSpace;
