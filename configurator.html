@@ -1,0 +1,1073 @@
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Comfortaa:wght@300..700&display=swap');
+  .sdc, .sdc * { margin: 0; padding: 0; box-sizing: border-box; font-family: "Comfortaa", sans-serif; }
+  .sdc { display: flex; height: calc(100vh - 50px); min-height: 560px; background: #1f2023; color: #222; }
+  .sdc__stage { position: relative; flex: 1; min-width: 0; overflow: hidden; cursor: grab; touch-action: none; }
+  .sdc__stage.is-drag { cursor: grabbing; }
+  .sdc__stage canvas { display: block; width: 100%; height: 100%; opacity: 0; transition: opacity .5s; }
+  .sdc__dims { position: absolute; left: 20px; top: 20px; padding: 8px 14px; border-radius: 999px; background: rgba(255,255,255,.9); font-size: 14px; font-weight: 600; pointer-events: none; }
+  .sdc__hint { position: absolute; left: 50%; bottom: 18px; transform: translateX(-50%); padding: 6px 12px; border-radius: 999px; background: rgba(255,255,255,.14); color: #fff; font-size: 12px; pointer-events: none; backdrop-filter: blur(6px); transition: opacity .6s; white-space: nowrap; }
+  .sdc__views { position: absolute; right: 16px; top: 16px; display: flex; gap: 6px; }
+  .sdc__views button { padding: 8px 12px; border: 1px solid #ddd; border-radius: 999px; background: #fff; font-size: 13px; cursor: pointer; color: #333; }
+  .sdc__views button.is-on { border-color: #333; }
+  .sdc__scenes { position: absolute; left: 16px; top: 58px; display: flex; gap: 6px; flex-wrap: wrap; }
+  .sdc__scenes button { padding: 8px 12px; border: 1px solid #ddd; border-radius: 999px; background: rgba(255,255,255,.92); font-size: 13px; cursor: pointer; color: #333; }
+  .sdc__scenes button.is-on { border-color: #333; background: #fff; }
+  .sdc__setups { position: absolute; left: 50%; bottom: 52px; transform: translateX(-50%); display: none; gap: 6px; padding: 5px; border-radius: 999px; background: rgba(255,255,255,.85); backdrop-filter: blur(6px); white-space: nowrap; }
+  .sdc__setups.is-shown { display: flex; }
+  .sdc__embedbar { display: none; }
+  .sdc__about { position: absolute; right: 14px; bottom: 14px; z-index: 4; }
+  .sdc__q { width: 34px; height: 34px; border-radius: 50%; border: 1px solid rgba(255,255,255,.25); background: rgba(255,255,255,.1); color: #fff; font: 600 16px/32px inherit; font-family: inherit; cursor: pointer; backdrop-filter: blur(6px); }
+  .sdc__card { position: absolute; right: 0; bottom: 44px; width: 250px; padding: 13px 14px 10px; border-radius: 12px; background: rgba(255,255,255,.97); color: #222; font-size: 11px; line-height: 1.45; box-shadow: 0 12px 40px rgba(0,0,0,.35); opacity: 0; transform: translateY(6px); pointer-events: none; transition: opacity .2s, transform .2s; }
+  .sdc__card b { font-size: 13px; }
+  .sdc__card p { margin: 6px 0 0; }
+  .sdc__card a { color: #222; text-decoration: underline; }
+  .sdc__card small { display: block; margin-top: 9px; padding-top: 8px; border-top: 1px solid #eee; font-size: 7.5px; line-height: 1.4; color: #999; }
+  .sdc__about:hover .sdc__card, .sdc__about.is-open .sdc__card { opacity: 1; transform: none; pointer-events: auto; }
+  .sdc--embed { height: 100vh; min-height: 0; }
+  .sdc--embed .sdc__panel { display: none; }
+  .sdc--embed .sdc__embedbar { display: flex; position: absolute; left: 0; right: 0; top: 0; z-index: 3; align-items: center; justify-content: space-between; padding: 12px 14px 0 16px; pointer-events: none; }
+  .sdc--embed .sdc__embedtitle { font-size: 15px; font-weight: 700; padding: 8px 14px; border-radius: 999px; background: rgba(255,255,255,.9); max-width: 70%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sdc--embed .sdc__close { pointer-events: auto; width: 40px; height: 40px; border: 0; border-radius: 50%; background: #111; color: #fff; font-size: 24px; line-height: 40px; cursor: pointer; }
+  .sdc--embed .sdc__dims { top: 66px; }
+  .sdc--embed .sdc__scenes { top: 104px; }
+  .sdc--embed .sdc__views { top: 66px; }
+  @media (max-width: 760px) { .sdc--embed .sdc__stage { height: 100vh; } .sdc__setups { bottom: 40px; } }
+  .sdc__loader { position: absolute; inset: 0; z-index: 5; display: flex; align-items: center; justify-content: center; background: #eeeeee; transition: opacity .4s; }
+  .sdc__loader.is-soft { background: rgba(238,238,238,.55); backdrop-filter: blur(4px); }
+  .sdc__loader.is-hidden { opacity: 0; pointer-events: none; }
+  .sdc__loader-box { width: 240px; text-align: center; }
+  .sdc__loader-title { font-size: 15px; font-weight: 600; margin-bottom: 12px; }
+  .sdc__loader-track { height: 4px; border-radius: 4px; background: rgba(0,0,0,.1); overflow: hidden; }
+  .sdc__loader-bar { height: 100%; width: 0; background: #111; transition: width .25s; }
+  .sdc__loader-pct { margin-top: 8px; font-size: 12px; color: #666; }
+  .sdc__setups button { padding: 8px 14px; border: 0; border-radius: 999px; background: transparent; font-size: 13px; cursor: pointer; color: #333; }
+  .sdc__setups button.is-on { background: #111; color: #fff; }
+  .sdc__panel { display: flex; flex-direction: column; gap: 14px; width: 400px; max-width: 100%; padding: 24px 20px; background: #fff; overflow-y: auto; }
+  .sdc__title { font-size: 26px; font-weight: 700; }
+  .sdc__colors { display: flex; gap: 8px; padding-top: 8px; }
+  .sdc__color { display: flex; align-items: center; gap: 6px; padding: 10px 14px; border: 1px solid #eee; border-radius: 100px; background: #fff; cursor: pointer; color: #333; font-size: 15px; }
+  .sdc__color.is-on { border-color: #333; }
+  .sdc__color i { width: 15px; height: 15px; border-radius: 50%; display: inline-block; }
+  .sdc__field { display: flex; flex-direction: column; gap: 8px; }
+  .sdc__row { display: flex; justify-content: space-between; align-items: baseline; }
+  .sdc__row b { font-size: 16px; }
+  .sdc__field input[type=range] { width: 100%; accent-color: #111; }
+  .sdc__note { font-size: 13px; color: #777; }
+  .sdc__price { margin-top: auto; font-size: 30px; font-weight: 700; }
+  .sdc__price span { color: #888; margin-right: 6px; font-size: 16px; font-weight: 400; }
+  .sdc__buy { display: block; width: 100%; padding: 16px 20px; border-radius: 10px; background: #000; color: #fff !important; text-align: center; text-decoration: none; font-size: 17px; }
+  .sdc__buy:hover { background: #333; }
+  .sdc__eta { margin-top: 10px; font-size: 14px; text-align: center; }
+  @media (max-width: 760px) {
+    .sdc { flex-direction: column; height: auto; }
+    .sdc__stage { height: 62vh; min-height: 340px; flex: none; }
+    .sdc__panel { width: 100%; }
+  }
+</style>
+
+<div class="sdc" id="sdc">
+  <div class="sdc__stage" id="sdcStage">
+    <div class="sdc__embedbar">
+      <div class="sdc__embedtitle" id="sdcTitle"></div>
+      <button type="button" class="sdc__close" id="sdcClose" aria-label="Закрыть">×</button>
+    </div>
+    <div class="sdc__about">
+      <button type="button" class="sdc__q" aria-label="О конструкторе">?</button>
+      <div class="sdc__card">
+        <b>3D-конструктор Shev Desk</b>
+        <p>Разработка Shev Desk, 2026. Покрутите коврик на разных столах — размеры ноутбука, клавиатуры и мышки реальные, так проще понять, как он ляжет у вас.</p>
+        <p>Открытый код — <a href="https://github.com/NikitaShevchik/shevdesk-3d" target="_blank" rel="noopener">GitHub</a></p>
+        <p>Хотите такой же 3D-конструктор для своего магазина? Пишите:<br><a href="mailto:contact@shevdesk.com">contact@shevdesk.com</a></p>
+        <small>3D-модели: MacBook Pro — jackbaeten, Magic Mouse — Umezawa, Magic Keyboard — infohack (CC BY 4.0, Sketchfab). Текстуры, окружение и предметы на столах — Poly Haven, пробка — ambientCG (CC0). three.js (MIT). Apple, MacBook и Magic Mouse — товарные знаки Apple Inc.</small>
+      </div>
+    </div>
+    <div class="sdc__dims" id="sdcDims">80 × 40 × 0,3 см</div>
+    <div class="sdc__scenes">
+      <button type="button" data-scene="studio" class="is-on">Студия</button>
+      <button type="button" data-scene="oak">Дуб</button>
+      <button type="button" data-scene="walnut">Орех</button>
+      <button type="button" data-scene="rosewood">Палисандр</button>
+      <button type="button" data-scene="ash">Серый ясень</button>
+      <button type="button" data-scene="blackoak">Чёрный дуб</button>
+      <button type="button" data-scene="black">Чёрное дерево</button>
+    </div>
+    <div class="sdc__setups" id="sdcSetups">
+      <button type="button" data-setup="laptop">Ноутбук</button>
+      <button type="button" data-setup="kbm">Клавиатура + мышь</button>
+      <button type="button" data-setup="all" class="is-on">Всё вместе</button>
+    </div>
+    <div class="sdc__views">
+      <button type="button" data-view="3d" class="is-on">3D</button>
+      <button type="button" data-view="top">Сверху</button>
+    </div>
+    <div class="sdc__loader" id="sdcLoader">
+      <div class="sdc__loader-box">
+        <div class="sdc__loader-title" id="sdcLoaderText">Загружаем конструктор</div>
+        <div class="sdc__loader-track"><div class="sdc__loader-bar" id="sdcLoaderBar"></div></div>
+        <div class="sdc__loader-pct" id="sdcLoaderPct">0%</div>
+      </div>
+    </div>
+    <div class="sdc__hint" id="sdcHint">Потяните, чтобы повернуть коврик</div>
+  </div>
+
+  <div class="sdc__panel">
+    <h1 class="sdc__title">Shev Desk Pad Custom</h1>
+
+    <div>
+      <label>Цвет:</label>
+      <div class="sdc__colors">
+        <button type="button" class="sdc__color is-on" data-color="Антрацит"><i style="background:#333"></i>Антрацит</button>
+        <button type="button" class="sdc__color" data-color="Мрамор"><i style="background:#c4c3c3"></i>Мрамор</button>
+      </div>
+    </div>
+
+    <div class="sdc__field">
+      <div class="sdc__row"><label for="sdcW">Ширина</label><b id="sdcWv">80 см</b></div>
+      <input type="range" id="sdcW" min="20" max="200" step="1" value="80">
+    </div>
+
+    <div class="sdc__field">
+      <div class="sdc__row"><label for="sdcH">Глубина</label><b id="sdcHv">40 см</b></div>
+      <input type="range" id="sdcH" min="20" max="100" step="1" value="40">
+    </div>
+
+    <p class="sdc__note">Толщина 3 мм · фетр · нескользящий низ · прошитый край</p>
+
+    <p class="sdc__price" id="sdcPrice"><span>Цена:</span>0 BYN</p>
+    <div>
+      <a class="sdc__buy" id="sdcBuy" href="#">Заказать коврик</a>
+      <p class="sdc__eta">Примерное время изготовления и доставки: 5–9 недель</p>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+import * as THREE from 'https://esm.sh/three@0.158.0';
+import { GLTFLoader } from 'https://esm.sh/three@0.158.0/examples/jsm/loaders/GLTFLoader.js';
+import { RGBELoader } from 'https://esm.sh/three@0.158.0/examples/jsm/loaders/RGBELoader.js';
+import { MeshoptDecoder } from 'https://esm.sh/three@0.158.0/examples/jsm/libs/meshopt_decoder.module.js';
+(function () {
+  var root = document.getElementById('sdc');
+  if (!root) return;
+
+  var THICK = 0.3;
+  var PRICE_MULT = 1.1;
+  var ASSETS = window.SDC_ASSETS || '';
+  var TAG = ASSETS + 'assets/tag.webp';
+  var PRINT = ASSETS + 'assets/print.webp';
+  var COLORS = {
+    'Антрацит': { tex: ASSETS + 'assets/anthracite.webp', base: 0x333333, side: 0x262626, tag: 'print' },
+    'Мрамор': { tex: ASSETS + 'assets/marble.webp', base: 0xc4c3c3, side: 0x8f8e8e, tag: 'leather' },
+    'Розовый': { tex: ASSETS + 'assets/pink.webp', base: 0xf88a9c, side: 0xc86a7a, tag: 'fabric', tile: [67, 27] },
+    'Белый': { tex: ASSETS + 'assets/marble.webp', base: 0xf3f3f1, side: 0xc9c9c6, tag: 'fabric', filter: 'grayscale(1) brightness(1.55) contrast(0.45)' }
+  };
+
+  var stage = document.getElementById('sdcStage');
+  var wIn = document.getElementById('sdcW'), hIn = document.getElementById('sdcH');
+  var wOut = document.getElementById('sdcWv'), hOut = document.getElementById('sdcHv');
+  var dims = document.getElementById('sdcDims'), priceEl = document.getElementById('sdcPrice');
+  var buy = document.getElementById('sdcBuy'), hint = document.getElementById('sdcHint');
+  var Q = new URLSearchParams(location.search);
+  var EMBED = Q.get('embed') === '1';
+  var KIND = Q.get('kind') || 'pad';
+  var CMAP = { dark: 'Антрацит', light: 'Мрамор', pink: 'Розовый', white: 'Белый' };
+  if (/^https:\/\//.test(Q.get('tex') || '')) {
+    COLORS['custom'] = { tex: Q.get('tex'), base: 0x888888, side: 0x555555, tag: Q.get('tag') || 'none' };
+    CMAP.custom = 'custom';
+  }
+  var color = CMAP[Q.get('color')] || (CMAP.custom && !Q.get('color') ? 'custom' : 'Антрацит');
+  if (Q.get('w')) wIn.value = Math.max(20, Math.min(200, +Q.get('w')));
+  if (Q.get('h')) hIn.value = Math.max(20, Math.min(100, +Q.get('h')));
+  if (EMBED) {
+    root.classList.add('sdc--embed');
+    document.getElementById('sdcTitle').textContent = Q.get('t') || 'Shev Desk';
+    document.getElementById('sdcClose').addEventListener('click', function () { parent.postMessage({ sd3d: 'close' }, '*'); });
+  }
+  root.querySelectorAll('.sdc__color').forEach(function (x) { x.classList.toggle('is-on', x.dataset.color === color); });
+
+  function price(w, h) {
+    var base = 169 + Math.floor((w - 20) / 2) * 1.5 + (h - 20) * 1;
+    return Math.round(base * PRICE_MULT);
+  }
+
+  var renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+  var MOBILE = window.matchMedia('(max-width: 760px)').matches;
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, MOBILE ? 1.5 : 1.75));
+  renderer.shadowMap.autoUpdate = false;
+  var dirty = true, shadowDirty = true, booted = false;
+  function invalidate() { dirty = true; shadowDirty = true; }
+  var loaderEl = document.getElementById('sdcLoader'), loaderBar = document.getElementById('sdcLoaderBar');
+  var loaderPct = document.getElementById('sdcLoaderPct'), loaderText = document.getElementById('sdcLoaderText');
+  function showLoader(text, soft) { loaderText.textContent = text; loaderEl.classList.toggle('is-soft', !!soft); loaderEl.classList.remove('is-hidden'); }
+  function hideLoader() { loaderEl.classList.add('is-hidden'); }
+  var LM = THREE.DefaultLoadingManager;
+  LM.onProgress = function (u, done, total) {
+    invalidate();
+    if (booted) return;
+    var p = Math.round(done / total * 100);
+    loaderBar.style.width = p + '%'; loaderPct.textContent = p + '%';
+  };
+  LM.onLoad = function () {
+    invalidate();
+    if (booted) return;
+    booted = true;
+    setTimeout(function () { renderer.domElement.style.opacity = 1; hideLoader(); preloadDesks(); }, 150);
+  };
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  stage.insertBefore(renderer.domElement, stage.firstChild);
+
+  var scene = new THREE.Scene();
+  var camera = new THREE.PerspectiveCamera(32, 1, 1, 5000);
+
+  scene.add(new THREE.HemisphereLight(0xffffff, 0xd8d8d8, 1.6));
+  var sun = new THREE.DirectionalLight(0xffffff, 1.6);
+  sun.position.set(-120, 260, 160);
+  sun.castShadow = true;
+  sun.shadow.mapSize.set(MOBILE ? 1024 : 2048, MOBILE ? 1024 : 2048);
+  sun.shadow.bias = -0.0001;
+  sun.shadow.normalBias = 0.02;
+  sun.shadow.camera.near = 150; sun.shadow.camera.far = 500;
+  scene.add(sun);
+  scene.add(sun.target);
+
+  var WORLD = 0x232427;
+  var worldBg = (function () {
+    var S = 1024, cv = document.createElement('canvas'); cv.width = cv.height = S;
+    var c = cv.getContext('2d');
+    var g = c.createRadialGradient(S * 0.5, S * 0.42, 0, S * 0.5, S * 0.5, S * 0.75);
+    g.addColorStop(0, '#34353a'); g.addColorStop(0.55, '#232427'); g.addColorStop(1, '#121214');
+    c.fillStyle = g; c.fillRect(0, 0, S, S);
+    c.filter = 'blur(60px)';
+    [[0.22, 0.3, 0.28, 'rgba(70,80,110,.28)'], [0.78, 0.25, 0.3, 'rgba(95,75,110,.2)'], [0.65, 0.78, 0.34, 'rgba(60,85,95,.2)'], [0.3, 0.75, 0.25, 'rgba(110,90,75,.12)']].forEach(function (b) {
+      c.fillStyle = b[3]; c.beginPath(); c.arc(b[0] * S, b[1] * S, b[2] * S, 0, Math.PI * 2); c.fill();
+    });
+    c.filter = 'none';
+    for (var i = 0; i < 260; i++) {
+      c.fillStyle = 'rgba(255,255,255,' + (Math.random() * 0.18).toFixed(3) + ')';
+      c.fillRect(Math.random() * S, Math.random() * S, 1.2, 1.2);
+    }
+    var t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; return t;
+  })();
+  scene.background = worldBg;
+  var deskAlpha = (function () {
+    var S = 256, cv = document.createElement('canvas'); cv.width = cv.height = S;
+    var c = cv.getContext('2d'), img = c.createImageData(S, S);
+    function f(u) { var d = Math.abs(u - 0.5) * 2; var t = Math.min(1, Math.max(0, (d - 0.64) / 0.34)); return 1 - t * t * (3 - 2 * t); }
+    for (var y = 0; y < S; y++) for (var x = 0; x < S; x++) {
+      var v = Math.round(255 * f((x + 0.5) / S) * f((y + 0.5) / S)), i = (y * S + x) * 4;
+      img.data[i] = img.data[i + 1] = img.data[i + 2] = v; img.data[i + 3] = 255;
+    }
+    c.putImageData(img, 0, 0);
+    return new THREE.CanvasTexture(cv);
+  })();
+  var floor = new THREE.Mesh(new THREE.PlaneGeometry(4000, 4000), new THREE.ShadowMaterial({ opacity: 0.45 }));
+  floor.rotation.x = -Math.PI / 2;
+  floor.position.y = -0.01;
+  floor.receiveShadow = true;
+  scene.add(floor);
+
+  var pivot = new THREE.Group();
+  scene.add(pivot);
+
+  var loader = new THREE.TextureLoader();
+  loader.setCrossOrigin('anonymous');
+  var texCache = {};
+  function tex(url, done) {
+    var e = texCache[url];
+    if (!e) {
+      e = texCache[url] = { ready: false, cbs: [] };
+      e.t = loader.load(url, function () { e.ready = true; e.cbs.forEach(function (f) { f(e.t); }); e.cbs = []; });
+      e.t.colorSpace = THREE.SRGBColorSpace;
+      e.t.anisotropy = renderer.capabilities.getMaxAnisotropy();
+    }
+    if (done) { if (e.ready) done(e.t); else e.cbs.push(done); }
+    return e.t;
+  }
+
+  var tagTex = tex(TAG), printTex = tex(PRINT);
+  tagTex.repeat.set(362 / 406, 800 / 881);
+  tagTex.offset.set(24 / 406, 34 / 881);
+  Object.keys(COLORS).forEach(function (k) { tex(COLORS[k].tex); });
+
+  var topMat = new THREE.MeshStandardMaterial({ roughness: 1, metalness: 0, color: 0x333333 });
+  var sideMat = new THREE.MeshBasicMaterial();
+  var tagTopMat = new THREE.MeshStandardMaterial({ roughness: 0.75, metalness: 0, color: 0xb06a3b });
+  var tagSideMat = new THREE.MeshStandardMaterial({ roughness: 0.8, metalness: 0, color: 0x8a4f2a });
+  var printMat = new THREE.MeshBasicMaterial({ map: printTex, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4 });
+  var pad = null, tag = null;
+  var plainTex = tagTex.clone();
+  plainTex.repeat.set(80 / 406, 800 / 881);
+  plainTex.offset.set(305 / 406, 34 / 881);
+  var plainMat = new THREE.MeshStandardMaterial({ roughness: 0.75, metalness: 0, color: 0xb06a3b });
+  var fabricMat = new THREE.MeshStandardMaterial({ roughness: 0.6, metalness: 0, color: 0xffffff, emissive: 0x9a9a9a });
+  var whiteTagMat = new THREE.MeshStandardMaterial({ roughness: 0.6, metalness: 0, color: 0xffffff, emissive: 0x9a9a9a });
+
+  var corkN = loader.load(ASSETS + 'assets/cork_n.webp');
+  corkN.wrapS = corkN.wrapT = THREE.RepeatWrapping; corkN.repeat.set(1 / 10, 1 / 10);
+  var corkMat = new THREE.MeshStandardMaterial({ color: 0xd09a68, normalMap: corkN, normalScale: new THREE.Vector2(0.6, 0.6), roughness: 0.92, metalness: 0 });
+  loader.load(ASSETS + 'assets/cork.webp', function (t) {
+    var cv = document.createElement('canvas'); cv.width = t.image.width; cv.height = t.image.height;
+    var cx = cv.getContext('2d');
+    cx.filter = 'grayscale(1) brightness(1.55) contrast(1.4)'; cx.drawImage(t.image, 0, 0); cx.filter = 'none';
+    cx.globalCompositeOperation = 'multiply'; cx.fillStyle = '#c38d5f'; cx.fillRect(0, 0, cv.width, cv.height);
+    var ct = new THREE.CanvasTexture(cv);
+    ct.colorSpace = THREE.SRGBColorSpace; ct.wrapS = ct.wrapT = THREE.RepeatWrapping; ct.repeat.set(1 / 10, 1 / 10);
+    ct.anisotropy = renderer.capabilities.getMaxAnisotropy();
+    corkMat.map = ct; corkMat.color.set(0xffffff); corkMat.needsUpdate = true; invalidate();
+  });
+  var coasterTop = new THREE.MeshStandardMaterial({ roughness: 1, metalness: 0 });
+  var coasters = new THREE.Group();
+  scene.add(coasters);
+  var CS = 10, CT = 0.2;
+  function makeCoaster(flipped) {
+    var g = new THREE.Group();
+    var shape = roundedRect(CS, CS, 1.1);
+    var felt = new THREE.Mesh(new THREE.ExtrudeGeometry(shape, { depth: CT, bevelEnabled: false, curveSegments: 8 }).rotateX(-Math.PI / 2), [coasterTop, sideMat]);
+    var cork = new THREE.Mesh(new THREE.ExtrudeGeometry(shape, { depth: CT, bevelEnabled: false, curveSegments: 8 }).rotateX(-Math.PI / 2), [corkMat, corkMat]);
+    felt.castShadow = cork.castShadow = true;
+    if (flipped) {
+      felt.position.y = 0; cork.position.y = CT;
+      var logo = new THREE.Mesh(new THREE.PlaneGeometry(2.9, 0.74), printMat);
+      logo.rotation.x = -Math.PI / 2; logo.position.y = 2 * CT + 0.004;
+      g.add(logo);
+    } else { cork.position.y = 0; felt.position.y = CT; }
+    g.add(felt); g.add(cork);
+    return g;
+  }
+  function buildCoasters() {
+    while (coasters.children.length) coasters.remove(coasters.children[0]);
+    coasters.visible = KIND !== 'pad';
+    if (KIND === 'pad') return;
+    var gap = 1.2;
+    [[-1, -1, 0], [1, -1, 1], [-1, 1, 0], [1, 1, 0]].forEach(function (q, i) {
+      var c = makeCoaster(!!q[2]);
+      c.position.set(q[0] * (CS + gap) / 2, 0, q[1] * (CS + gap) / 2);
+      c.rotation.y = (i - 1.5) * 0.04;
+      coasters.add(c);
+    });
+  }
+  tex(TAG, function () {
+    tagTopMat.map = tagTex; tagTopMat.color.set(0xffffff); tagTopMat.needsUpdate = true;
+    plainTex.needsUpdate = true; plainMat.map = plainTex; plainMat.color.set(0xffffff); plainMat.needsUpdate = true;
+    var img = tagTex.image, cv = document.createElement('canvas');
+    cv.width = img.width; cv.height = img.height;
+    var cx = cv.getContext('2d');
+    cx.fillStyle = '#ffffff'; cx.fillRect(0, 0, cv.width, cv.height);
+    cx.globalCompositeOperation = 'multiply'; cx.globalAlpha = 0.4;
+    cx.filter = 'grayscale(1) brightness(1.25) contrast(1.6)'; cx.drawImage(img, 0, 0);
+    cx.globalAlpha = 1; cx.globalCompositeOperation = 'source-over'; cx.filter = 'none';
+    var wt = new THREE.CanvasTexture(cv);
+    wt.colorSpace = THREE.SRGBColorSpace;
+    ['wrapS', 'wrapT', 'repeat', 'offset', 'rotation', 'center'].forEach(function (k) { if (tagTex[k] && tagTex[k].clone) wt[k] = tagTex[k].clone(); else wt[k] = tagTex[k]; });
+    whiteTagMat.map = wt; whiteTagMat.emissiveMap = wt; whiteTagMat.color.set(0xffffff); whiteTagMat.needsUpdate = true; invalidate();
+  });
+  pivot.position.y = 0.1;
+
+  function roundedRect(w, h, r) {
+    var s = new THREE.Shape(), x = -w / 2, y = -h / 2;
+    s.moveTo(x + r, y); s.lineTo(x + w - r, y); s.quadraticCurveTo(x + w, y, x + w, y + r);
+    s.lineTo(x + w, y + h - r); s.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    s.lineTo(x + r, y + h); s.quadraticCurveTo(x, y + h, x, y + h - r);
+    s.lineTo(x, y + r); s.quadraticCurveTo(x, y, x + r, y);
+    return s;
+  }
+
+
+  var PH = 'https://dl.polyhaven.org/file/ph-assets/';
+  var LIGHT = { hdri: 1, env: 0.9, sunColor: 0xfff6ea, sun: 2.0, hemi: 0.5, alu: 0xc9cbce, kbBase: 0xd9dbde, kbKeys: 0xf7f7f7, mouse: 0xf2f2f2, extra: 'plant' };
+  var DARK = { env: 0.55, sunColor: 0xffe4c4, sun: 2.2, hemi: 0.25, alu: 0x2b2c2f, kbBase: 0x3b3d41, kbKeys: 0x1c1c1e, mouse: 0x2a2a2c, extra: 'lamp' };
+  function deskCfg(wood, tint, bg, base) { return Object.assign({}, base, { wood: wood, woodTint: tint, bg: bg }); }
+  var SCENES = {
+    studio: {},
+    oak: deskCfg('oak_veneer_01', 0xffffff, 0xe9e3da, LIGHT),
+    walnut: deskCfg('wood_table_001', 0xffffff, 0xe2dbd1, LIGHT),
+    rosewood: deskCfg('rosewood_veneer1', 0xf2f2f2, 0xe6ded4, LIGHT),
+    ash: deskCfg('kitchen_wood', 0xffffff, 0xe7e7e4, LIGHT),
+    blackoak: Object.assign(deskCfg('oak_veneer_01', 0xffffff, 0x1b1b1d, DARK), { filter: 'grayscale(1) invert(1) contrast(2.4) brightness(0.38)', key: 'blackoak', rough: 0.4, sunColor: 0xf4f6ff, sun: 2.6, hemi: 0.35 }),
+    black: deskCfg('dark_wood', 0x5c5652, 0x141416, DARK)
+  };
+  var setup = 'all';
+  var sceneName = 'studio';
+  var hemi = scene.children.filter(function (o) { return o.isHemisphereLight; })[0];
+  var room = new THREE.Group();
+  room.visible = false;
+  scene.add(room);
+
+  var pmrem = new THREE.PMREMGenerator(renderer);
+  var envMap = null;
+  new RGBELoader().load(PH + 'HDRIs/hdr/1k/brown_photostudio_02_1k.hdr', function (hdr) {
+    envMap = pmrem.fromEquirectangular(hdr).texture;
+    hdr.dispose();
+    if (sceneName !== 'studio') scene.environment = envMap;
+  });
+
+  function woodMats(id, filter, rough) {
+    var base = PH + 'Textures/jpg/1k/' + id + '/' + id;
+    var m = new THREE.MeshStandardMaterial({ roughness: rough || 0.5, metalness: 0 });
+    m.userData.pending = 2; m.userData.waiters = [];
+    [['map', '_diff_1k.jpg', true], ['normalMap', '_nor_gl_1k.jpg', false]].forEach(function (d) {
+      var t = loader.load(base + d[1], function () {
+        if (filter && d[2]) {
+          var cv = document.createElement('canvas'); cv.width = t.image.width; cv.height = t.image.height;
+          var cx = cv.getContext('2d'); cx.filter = filter; cx.drawImage(t.image, 0, 0);
+          t.image = cv; t.needsUpdate = true;
+        }
+        m.needsUpdate = true;
+        if (--m.userData.pending === 0) { m.userData.waiters.forEach(function (f) { f(); }); m.userData.waiters = []; }
+        invalidate();
+      });
+      if (d[2]) t.colorSpace = THREE.SRGBColorSpace;
+      t.wrapS = t.wrapT = THREE.RepeatWrapping;
+      t.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+      m[d[0]] = t;
+    });
+    return m;
+  }
+  function deskMat(cfg) {
+    var wk = cfg.key || cfg.wood;
+    return woodCache[wk] || (woodCache[wk] = woodMats(cfg.wood, cfg.filter, cfg.rough));
+  }
+  function preloadDesks() {
+    Object.keys(SCENES).forEach(function (k) { if (SCENES[k].wood) deskMat(SCENES[k]); });
+  }
+  var woodCache = {};
+
+  var desk = new THREE.Mesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial());
+  desk.receiveShadow = true;
+  room.add(desk);
+
+  function rr(w, d, r, h, bevel) {
+    var g = new THREE.ExtrudeGeometry(roundedRect(w, d, r), { depth: h, bevelEnabled: !!bevel, bevelThickness: bevel || 0, bevelSize: bevel || 0, bevelSegments: 3, curveSegments: 10 });
+    g.rotateX(-Math.PI / 2);
+    return g;
+  }
+
+  function wallpaper() {
+    var cv = document.createElement('canvas'); cv.width = 1024; cv.height = 640;
+    var c = cv.getContext('2d');
+    var g = c.createLinearGradient(0, 0, 1024, 640);
+    g.addColorStop(0, '#1d2b64'); g.addColorStop(0.5, '#6a3093'); g.addColorStop(1, '#f8a27a');
+    c.fillStyle = g; c.fillRect(0, 0, 1024, 640);
+    [[260, 420, 380, 'rgba(255,140,90,.55)'], [760, 200, 420, 'rgba(80,120,255,.45)'], [560, 520, 300, 'rgba(255,210,150,.35)']].forEach(function (b) {
+      var r = c.createRadialGradient(b[0], b[1], 0, b[0], b[1], b[2]);
+      r.addColorStop(0, b[3]); r.addColorStop(1, 'rgba(0,0,0,0)');
+      c.fillStyle = r; c.fillRect(0, 0, 1024, 640);
+    });
+    var t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace;
+    return t;
+  }
+  var screenTex = wallpaper();
+
+  function keysMesh(cols, rows, key, gap, mat) {
+    var im = new THREE.InstancedMesh(new THREE.BoxGeometry(key, 0.18, key), mat, cols * rows);
+    var m = new THREE.Matrix4(), i = 0;
+    for (var r = 0; r < rows; r++) for (var q = 0; q < cols; q++) {
+      m.makeTranslation((q - (cols - 1) / 2) * (key + gap), 0, (r - (rows - 1) / 2) * (key + gap));
+      im.setMatrixAt(i++, m);
+    }
+    im.castShadow = true;
+    return im;
+  }
+
+  var aluMat = new THREE.MeshStandardMaterial({ metalness: 0.85, roughness: 0.33 });
+  var kbBaseMat = new THREE.MeshStandardMaterial({ metalness: 0.7, roughness: 0.38 });
+  var kbKeyMat = new THREE.MeshStandardMaterial({ metalness: 0, roughness: 0.55 });
+  var mouseMat = new THREE.MeshStandardMaterial({ metalness: 0.1, roughness: 0.3 });
+  var blackMat = new THREE.MeshStandardMaterial({ color: 0x0b0b0c, roughness: 0.25, metalness: 0.2 });
+
+  function makeLaptop() {
+    var W = 31.3, D = 22.1, BT = 0.7, LT = 0.5;
+    var g = new THREE.Group();
+    var base = new THREE.Mesh(rr(W, D, 1.3, BT, 0.12), aluMat);
+    base.position.y = 0.12; base.castShadow = true; g.add(base);
+    var well = new THREE.Mesh(new THREE.BoxGeometry(27.5, 0.05, 11), blackMat);
+    well.position.set(0, BT + 0.25, -D / 2 + 7.4); g.add(well);
+    var keys = keysMesh(14, 6, 1.6, 0.3, blackMat);
+    keys.position.set(0, BT + 0.3, -D / 2 + 7.4); g.add(keys);
+    var pad = new THREE.Mesh(new THREE.BoxGeometry(13.5, 0.03, 8.4), new THREE.MeshStandardMaterial({ color: 0x9a9da2, metalness: 0.6, roughness: 0.18 }));
+    pad.position.set(0, BT + 0.25, D / 2 - 5.6); g.add(pad);
+    var hinge = new THREE.Group();
+    hinge.position.set(0, BT + 0.25, -D / 2 + 0.2);
+    var lid = new THREE.Mesh(rr(W, D, 1.3, LT, 0.1), aluMat);
+    lid.position.set(0, 0.1, D / 2); lid.castShadow = true; hinge.add(lid);
+    var bezel = new THREE.Mesh(new THREE.PlaneGeometry(W - 0.4, D - 0.4), blackMat);
+    bezel.rotation.x = Math.PI / 2; bezel.position.set(0, -0.02, D / 2); hinge.add(bezel);
+    var disp = new THREE.Mesh(new THREE.PlaneGeometry(W - 1.6, D - 2.2), new THREE.MeshBasicMaterial({ map: screenTex }));
+    disp.rotation.x = Math.PI / 2; disp.position.set(0, -0.04, D / 2 + 0.3); hinge.add(disp);
+    hinge.rotation.x = -THREE.MathUtils.degToRad(108);
+    g.add(hinge);
+    g.userData.depth = D;
+    return g;
+  }
+
+  function makeKeyboard() {
+    var g = new THREE.Group();
+    var base = new THREE.Mesh(rr(27.9, 11.5, 0.9, 0.45, 0.08), kbBaseMat);
+    base.position.y = 0.08; base.castShadow = true; g.add(base);
+    var keys = keysMesh(15, 6, 1.5, 0.28, kbKeyMat);
+    keys.position.set(0, 0.62, 0.1); g.add(keys);
+    return g;
+  }
+
+  function makeMouse() {
+    var m = new THREE.Mesh(new THREE.SphereGeometry(1, 48, 24, 0, Math.PI * 2, 0, Math.PI / 2), mouseMat);
+    m.scale.set(2.9, 1.25, 5.7); m.castShadow = true;
+    return m;
+  }
+
+  var laptop = new THREE.Group(), keyboard = new THREE.Group(), mouse = new THREE.Group();
+  room.add(keyboard); room.add(mouse);
+  function fitModel(url, holder, targetLen, rotY) {
+    var ld = new GLTFLoader(); ld.setMeshoptDecoder(MeshoptDecoder);
+    ld.load(url, function (g) {
+      var m = g.scene;
+      m.rotation.y = rotY || 0;
+      m.updateMatrixWorld(true);
+      var box = new THREE.Box3().setFromObject(m), size = box.getSize(new THREE.Vector3());
+      var sc = targetLen / Math.max(size.x, size.z);
+      m.scale.multiplyScalar(sc);
+      m.updateMatrixWorld(true);
+      box = new THREE.Box3().setFromObject(m);
+      var c = box.getCenter(new THREE.Vector3());
+      m.position.set(-c.x, -box.min.y, -c.z);
+      m.traverse(function (o) { if (o.isMesh) { o.castShadow = true; if (o.material) o.material.envMapIntensity = 0.9; } });
+      holder.add(m);
+      console.log('MODEL', url, JSON.stringify(size));
+      layoutRoom();
+    }, undefined, function () { console.log('MODEL missing', url); });
+  }
+  fitModel(ASSETS + 'models/keyboard.glb', keyboard, 41.87, 0);
+  fitModel(ASSETS + 'models/mouse.glb', mouse, 11.35, -Math.PI / 2);
+  laptop.userData.depth = 24.8;
+  room.add(laptop);
+  var macBody = [];
+  var mbLoader = new GLTFLoader();
+  mbLoader.setMeshoptDecoder(MeshoptDecoder);
+  mbLoader.load(ASSETS + 'models/macbook.glb', function (g) {
+    var m = g.scene;
+    var lidPivot = m.getObjectByName('LidPivot');
+    if (lidPivot) lidPivot.rotation.x = 0;
+    var box = new THREE.Box3().setFromObject(m), size = box.getSize(new THREE.Vector3());
+    m.userData.raw = size;
+    var sc = 35.57 / Math.max(size.x, size.z);
+    m.scale.setScalar(sc);
+    box = new THREE.Box3().setFromObject(m);
+    var c = box.getCenter(new THREE.Vector3());
+    m.position.set(-c.x, -box.min.y, -c.z);
+    m.traverse(function (o) {
+      if (!o.isMesh) return;
+      o.castShadow = true;
+      if (o.material && o.material.name === 'zhGRTuGrQoJflBD') macBody.push(o.material);
+    });
+    var scr = m.getObjectByName('Screen');
+    if (scr) scr.traverse(function (o) { if (o.isMesh) o.material = new THREE.MeshBasicMaterial({ map: screenTex }); });
+    laptop.add(m);
+    laptop.userData.model = m;
+    console.log('MACBOOK', JSON.stringify(size), sc, lidPivot && lidPivot.rotation.x);
+    applyScene();
+  });
+
+  var gltfCache = {};
+  function loadModel(id, done, silent) {
+    if (gltfCache[id]) { if (gltfCache[id].obj) done(gltfCache[id].obj); else gltfCache[id].cbs.push(done); return; }
+    var e = gltfCache[id] = { cbs: [done] };
+    var LMx = silent ? { itemStart: function () {}, itemEnd: function () {} } : LM;
+    LMx.itemStart('ph:' + id);
+    fetch('https://api.polyhaven.com/files/' + id).then(function (r) { return r.json(); }).then(function (info) {
+      var f = info.gltf['1k'].gltf, map = {};
+      Object.keys(f.include).forEach(function (k) { map[k] = f.include[k].url; });
+      var mgr = new THREE.LoadingManager();
+      mgr.setURLModifier(function (u) { for (var k in map) if (u.slice(-k.length) === k) return map[k]; return u; });
+      new GLTFLoader(mgr).load(f.url, function (g) {
+        g.scene.scale.setScalar(100);
+        g.scene.traverse(function (o) { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+        e.obj = g.scene;
+        e.cbs.forEach(function (cb) { cb(e.obj); });
+        LMx.itemEnd('ph:' + id);
+      }, undefined, function () { LMx.itemEnd('ph:' + id); });
+    }).catch(function () { LMx.itemEnd('ph:' + id); });
+  }
+
+  var DECOR = {
+    oak: [
+      { m: 'potted_plant_04', a: 'RB', x: 26, z: -18, s: 17 },
+      { m: 'books', a: 'LB', x: -30, z: -8, r: 0.3, s: 24 },
+      { m: 'mug', a: 'R', x: 13, z: -10, r: 2.2, s: 11, d: 1 },
+      { m: 'croissant', a: 'RF', x: 18, z: 6, r: 0.6, s: 13, d: 1 },
+      { m: 'round_spectacles', a: 'LF', x: -14, z: -2, r: 0.5, s: 14, d: 1 }
+    ],
+    walnut: [
+      { m: 'tablet', a: 'L', x: -24, z: 0, r: 0.15, s: 34, d: 1 },
+      { m: 'spray_paint_bottles', a: 'RB', x: 34, z: -22, s: 15 },
+      { m: 'notepad', a: 'RF', x: 18, z: 4, r: -0.3, s: 21, d: 1 },
+      { m: 'postit', a: 'R', x: 14, z: -4, r: 0.4, s: 8, d: 1 },
+      { m: 'mug', a: 'LB', x: -14, z: -14, r: 1, s: 11, d: 1 },
+      { m: 'potted_plant_02', a: 'LB', x: -36, z: -26, s: 22 }
+    ],
+    rosewood: [
+      { m: 'powerstrip', a: 'LB', x: -28, z: -24, r: 0.2, s: 32 },
+      { m: 'rpi', a: 'RB', x: 16, z: -20, r: 0.3, s: 9 },
+      { m: 'retro_multimeter', a: 'RB', x: 34, z: -6, r: -0.4, s: 10 },
+      { m: 'can', a: 'RB', x: 8, z: -30, s: 6.6 },
+      { m: 'phone', a: 'R', x: 14, z: 2, r: 0.25, s: 16, d: 1 },
+      { m: 'phone', a: 'R', x: 26, z: -8, r: -0.5, s: 16, d: 1 },
+      { m: 'usbc', a: 'R', x: 22, z: 10, r: 1.2, s: 22, d: 1 },
+      { m: 'usbc', a: 'LB', x: -16, z: -6, r: 2.6, s: 22, d: 1 },
+      { m: 'powerbank', a: 'RF', x: 30, z: -2, r: 0.4, s: 14, d: 1 },
+      { m: 'headphones', a: 'LF', x: -22, z: -4, r: -0.6, s: 19, d: 1 },
+      { m: 'rubber_duck_toy', a: 'LF', x: -12, z: 12, r: 0.7, s: 9, d: 1 }
+    ],
+    ash: [
+      { m: 'popcorn', a: 'RB', x: 20, z: -10, s: 16 },
+      { m: 'can', a: 'RB', x: 34, z: -22, s: 6.6 },
+      { m: 'chips', a: 'RF', x: 20, z: 2, r: -0.5, s: 20, d: 1 },
+      { m: 'glasses3d', a: 'F', x: 22, z: 12, r: 0.3, s: 14, d: 1 },
+      { m: 'vr', a: 'LB', x: -24, z: -6, r: 0.6, s: 19, d: 1 },
+      { m: 'remote', a: 'LF', x: -14, z: 2, r: -0.4, s: 17, d: 1 },
+      { m: 'phone', a: 'LF', x: -28, z: 10, r: 0.2, s: 16, d: 1 }
+    ],
+    blackoak: [
+      { m: 'binder_notebook', a: 'L', x: -26, z: 4, r: 0.25, s: 26 },
+      { m: 'alarm_clock_01', a: 'RB', x: 24, z: -22, r: -0.4, s: 10 },
+      { m: 'Camera_01', a: 'RF', x: 18, z: 0, r: -0.6, s: 14, d: 1 },
+      { m: 'film', a: 'R', x: 16, z: -12, r: 0.3, s: 5, d: 1 },
+      { m: 'film', a: 'R', x: 22, z: -15, r: 1.4, s: 5, d: 1 },
+      { m: 'magnifying_glass_01', a: 'F', x: -8, z: 12, r: 0.9, rx: -Math.PI / 2, s: 15, d: 1 },
+      { m: 'mug', a: 'LB', x: -14, z: -14, r: 2, s: 11, d: 1 }
+    ],
+    black: [
+      { m: 'vintage_oil_lamp', a: 'LB', x: -16, z: -18, s: 12 },
+      { m: 'seadogs_compass', a: 'RF', x: 14, z: 2, r: 0.4, s: 11, d: 1 },
+      { m: 'vintage_binocular', a: 'RB', x: 20, z: -14, r: -0.6, s: 16, d: 1 },
+      { m: 'Camera_01', a: 'LF', x: -18, z: -6, r: 0.5, s: 14, d: 1 },
+      { m: 'vintage_pocket_watch', a: 'RF', x: 12, z: 14, r: 0.7, rx: -Math.PI / 2, s: 5, d: 1 },
+      { m: 'books', a: 'R', x: 30, z: 6, r: -0.2, s: 24 },
+      { m: 'round_spectacles', a: 'LB', x: -32, z: -4, r: -0.4, s: 14, d: 1 }
+    ]
+  };
+  var propCache = {};
+  function loadProp(name, done) {
+    var e = propCache[name];
+    if (e) { if (e.obj) done(e.obj); else if (!e.failed) e.cbs.push(done); return; }
+    e = propCache[name] = { cbs: [done] };
+    var ld = new GLTFLoader(); ld.setMeshoptDecoder(MeshoptDecoder);
+    ld.load(ASSETS + 'props/' + name + '.glb', function (g) {
+      g.scene.traverse(function (o) { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+      e.obj = g.scene;
+      e.cbs.forEach(function (cb) { cb(e.obj); });
+    }, undefined, function () { e.failed = true; console.log('PROP missing', name); });
+  }
+  var decorItems = {};
+  function anchorPos(it, w, h) {
+    var a = it.a || 'C', x = 0, z = 0;
+    if (a.indexOf('R') >= 0) x = w / 2 + (KIND === 'bundle' ? 30 : 0);
+    if (a.indexOf('L') >= 0) x = -w / 2;
+    if (a.indexOf('B') >= 0) z = -h / 2;
+    if (a.indexOf('F') >= 0) z = h / 2;
+    return [x + (it.x || 0), z + (it.z || 0)];
+  }
+  function ensureDecor(name) {
+    (DECOR[name] || []).forEach(function (d, i) {
+      var key = name + ':' + i;
+      if (decorItems[key]) return;
+      decorItems[key] = { def: d, obj: null, scene: name };
+      loadProp(d.m, function (src) {
+        var o = new THREE.Group(), inner = src.clone();
+        if (d.rx) inner.rotation.x = d.rx;
+        inner.updateMatrixWorld(true);
+        var box = new THREE.Box3().setFromObject(inner), size = box.getSize(new THREE.Vector3());
+        var mx = Math.max(size.x, size.z);
+        var target = d.s || mx * 100;
+        if (mx > 0) inner.scale.multiplyScalar(target / mx);
+        inner.updateMatrixWorld(true);
+        box.setFromObject(inner);
+        var c = box.getCenter(new THREE.Vector3());
+        inner.position.set(-c.x, -box.min.y, -c.z);
+        o.add(inner);
+        o.userData.draggable = !!d.d;
+        room.add(o);
+        decorItems[key].obj = o;
+        layoutRoom();
+      });
+    });
+  }
+
+  function onPadY() { return pivot.position.y + THICK; }
+
+  function layoutRoom() {
+    invalidate();
+    if (sceneName === 'studio') return;
+    var w = +wIn.value, h = +hIn.value, cfg = SCENES[sceneName];
+    var aw = EMBED ? w : Math.max(w, +wIn.max), ah = EMBED ? h : Math.max(h, +hIn.max);
+    var DW = Math.max(aw + (KIND === 'bundle' ? 200 : 150), 180), DD = Math.max(ah + 140, 160);
+    desk.scale.set(DW, 1, DD);
+    desk.position.set(KIND === 'bundle' ? 26 : 0, 0, -14);
+    var m = deskMat(cfg);
+    if (m.alphaMap !== deskAlpha) { m.alphaMap = deskAlpha; m.transparent = true; m.depthWrite = false; m.needsUpdate = true; }
+    ['map', 'normalMap', 'roughnessMap'].forEach(function (k) { if (m[k]) m[k].repeat.set(DW / 90, DD / 90); });
+    m.color.set(cfg.woodTint);
+    desk.material = m;
+
+    var LD = laptop.userData.depth, py = onPadY();
+    var showLaptop = setup !== 'kbm', showKb = setup !== 'laptop';
+    if (KIND === 'coasters') { showLaptop = true; showKb = false; w = 30; h = 26; }
+    laptop.visible = showLaptop; keyboard.visible = showKb; mouse.visible = showKb;
+    if (setup === 'laptop' && KIND !== 'coasters') {
+      var fits = w >= 40 && h >= 28;
+      laptop.position.set(0, fits ? py : 0, fits ? 0 : -h / 2 - 7 - LD / 2);
+    } else {
+      laptop.position.set(w >= 90 ? w * 0.12 : 0, 0, -h / 2 - 7 - LD / 2);
+    }
+    if (w >= 50 && h >= 20) {
+      var kx = -Math.min(10, w * 0.12);
+      keyboard.position.set(kx, py, Math.min(h * 0.06, 3));
+      mouse.position.set(kx + 21 + 9, py, Math.min(h * 0.06, 3));
+    } else {
+      keyboard.position.set(-w / 2 - 26, 0, 0);
+      mouse.position.set(0, py, 0);
+    }
+    ensureDecor(sceneName);
+    Object.keys(decorItems).forEach(function (k) {
+      var it = decorItems[k]; if (!it.obj) return;
+      it.obj.visible = it.scene === sceneName;
+      var p = anchorPos(it.def, aw, ah);
+      it.obj.position.set(p[0], onPad(p[0], p[1]) ? py : 0, p[1]);
+      it.obj.rotation.y = it.def.r || 0;
+    });
+    [laptop, keyboard, mouse].concat(Object.keys(decorItems).map(function (k) { return decorItems[k].obj; })).forEach(function (o) {
+      if (!o || !o.userData.userPos) return;
+      o.position.x = o.userData.userPos[0]; o.position.z = o.userData.userPos[1];
+      o.position.y = onPad(o.position.x, o.position.z) ? py : 0;
+    });
+    deskBounds = [DW / 2 * 0.62, DD / 2 * 0.62, desk.position.z];
+  }
+  var deskBounds = [100, 100, 0];
+  function onPad(x, z) {
+    var w = +wIn.value, h = +hIn.value;
+    return KIND !== 'coasters' && Math.abs(x) < w / 2 - 1 && Math.abs(z) < h / 2 - 1;
+  }
+  function resetUserPos() {
+    [laptop, keyboard, mouse].concat(Object.keys(decorItems).map(function (k) { return decorItems[k].obj; })).forEach(function (o) { if (o) delete o.userData.userPos; });
+  }
+
+  function applyScene() {
+    var cfg = SCENES[sceneName], on = sceneName !== 'studio';
+    room.visible = on;
+    floor.visible = !on;
+    scene.fog = on ? new THREE.Fog(WORLD, 200, 600) : null;
+    hint.textContent = on ? 'Потяните, чтобы повернуть · предметы можно двигать' : 'Потяните, чтобы повернуть коврик';
+    scene.environment = on ? envMap : null;
+    hemi.intensity = on ? cfg.hemi : 1.6;
+    sun.color.set(on ? cfg.sunColor : 0xffffff);
+    sun.intensity = on ? cfg.sun : 1.6;
+    if (on) {
+      aluMat.color.set(cfg.alu); macBody.forEach(function (mm) { mm.color.set(cfg.alu); mm.envMapIntensity = cfg.env; }); kbBaseMat.color.set(cfg.kbBase); kbKeyMat.color.set(cfg.kbKeys); mouseMat.color.set(cfg.mouse);
+      [aluMat, kbBaseMat, kbKeyMat, mouseMat, blackMat].forEach(function (mm) { mm.envMapIntensity = cfg.env; });
+      topMat.envMapIntensity = 0.12;
+      coasterTop.envMapIntensity = 0.12;
+    }
+    layoutRoom();
+    build();
+  }
+
+  var about = root.querySelector('.sdc__about');
+  about.querySelector('.sdc__q').addEventListener('click', function (e) { e.stopPropagation(); about.classList.toggle('is-open'); });
+  document.addEventListener('pointerdown', function (e) { if (!about.contains(e.target)) about.classList.remove('is-open'); });
+  ['pointerdown', 'wheel'].forEach(function (ev) { about.addEventListener(ev, function (e) { e.stopPropagation(); }); });
+  root.querySelectorAll('[data-setup]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      root.querySelectorAll('[data-setup]').forEach(function (x) { x.classList.toggle('is-on', x === b); });
+      setup = b.dataset.setup;
+      resetUserPos();
+      layoutRoom();
+    });
+  });
+  root.querySelectorAll('[data-scene]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      root.querySelectorAll('[data-scene]').forEach(function (x) { x.classList.toggle('is-on', x === b); });
+      sceneName = b.dataset.scene;
+      resetUserPos();
+      document.getElementById('sdcSetups').classList.toggle('is-shown', sceneName !== 'studio' && KIND !== 'coasters');
+      var cfg = SCENES[sceneName];
+      if (cfg.wood) {
+        var m = deskMat(cfg), want = sceneName;
+        if (m.userData.pending > 0) {
+          showLoader('Загружаем стол', true);
+          loaderBar.style.width = '60%'; loaderPct.textContent = '';
+          m.userData.waiters.push(function () { hideLoader(); if (sceneName === want) applyScene(); });
+          return;
+        }
+      }
+      applyScene();
+    });
+  });
+
+  var sideCache = {};
+  function sideTex(name, t) {
+    if (sideCache[name]) return sideCache[name];
+    var img = t.image, cv = document.createElement('canvas');
+    cv.width = img.width; cv.height = img.height;
+    var ctx = cv.getContext('2d');
+    ctx.filter = 'blur(' + Math.max(3, Math.round(img.width * 0.006)) + 'px) brightness(0.45)';
+    ctx.drawImage(img, 0, 0);
+    var st = new THREE.CanvasTexture(cv);
+    st.colorSpace = THREE.SRGBColorSpace;
+    st.wrapS = st.wrapT = THREE.RepeatWrapping;
+    st.anisotropy = renderer.capabilities.getMaxAnisotropy();
+    return (sideCache[name] = st);
+  }
+
+  var variantCache = {};
+  function variantTex(name, t) {
+    var c = COLORS[name];
+    if (!c.filter) return t;
+    if (variantCache[name]) return variantCache[name];
+    var img = t.image, cv = document.createElement('canvas');
+    cv.width = img.width; cv.height = img.height;
+    var cx = cv.getContext('2d');
+    cx.filter = c.filter; cx.drawImage(img, 0, 0); cx.filter = 'none';
+    if (c.mul) { cx.globalCompositeOperation = 'multiply'; cx.fillStyle = c.mul; cx.fillRect(0, 0, cv.width, cv.height); }
+    var v = new THREE.CanvasTexture(cv);
+    v.colorSpace = THREE.SRGBColorSpace;
+    v.anisotropy = renderer.capabilities.getMaxAnisotropy();
+    return (variantCache[name] = v);
+  }
+
+  function applyColor() {
+    var name = color, c = COLORS[name];
+    topMat.map = null; topMat.color.set(c.base); topMat.needsUpdate = true;
+    sideMat.map = null; sideMat.color.set(c.side); sideMat.needsUpdate = true;
+    tex(c.tex, function (t0) {
+      if (color !== name) return;
+      var t = variantTex(name, t0);
+      if (c.tile) { t.wrapS = t.wrapT = THREE.MirroredRepeatWrapping; t.needsUpdate = true; }
+      topMat.map = t; topMat.color.set(0xffffff); topMat.needsUpdate = true;
+      var ct = t.clone(); ct.needsUpdate = true; ct.repeat.set(1 / 45, 1 / 45); ct.offset.set(0.5, 0.5);
+      coasterTop.map = ct; coasterTop.needsUpdate = true;
+      sideMat.map = sideTex(name, t); sideMat.color.set(0xffffff); sideMat.needsUpdate = true;
+      build();
+    });
+  }
+
+  function build() {
+    var w = +wIn.value, h = +hIn.value;
+    if (pad) { pad.geometry.dispose(); pivot.remove(pad); }
+    if (tag) { tag.traverse(function (o) { if (o.geometry) o.geometry.dispose(); }); pivot.remove(tag); }
+
+    var geo = new THREE.ExtrudeGeometry(roundedRect(w, h, Math.min(2.2, w / 10, h / 10)), { depth: THICK, bevelEnabled: false, curveSegments: 10 });
+    geo.rotateX(-Math.PI / 2);
+    pad = new THREE.Mesh(geo, [topMat, sideMat]);
+    pad.castShadow = true;
+    pivot.add(pad);
+    pivot.visible = KIND !== 'coasters';
+    buildCoasters();
+    if (KIND === 'bundle') coasters.position.set(w / 2 + 16, 0, -h / 2 + 11);
+    else coasters.position.set(0, 0, 0);
+
+    var cover = Math.max(w, h);
+    var tile = COLORS[color].tile;
+    if (topMat.map && tile) { topMat.map.repeat.set(1 / tile[0], 1 / tile[1]); topMat.map.offset.set(0, 0); }
+    else if (topMat.map) { topMat.map.repeat.set(1 / cover, 1 / cover); topMat.map.offset.set(0.5, 0.5); }
+    if (sideMat.map) { sideMat.map.repeat.set(1 / 12, 1 / 40); }
+
+    var tagKind = COLORS[color].tag;
+    if (tagKind === 'none') {
+      tag = new THREE.Group();
+    } else if (tagKind !== 'print') {
+      var TT = 0.08, TW = 2, TH = 4.5, UNDER = 1.2, zc = h / 2 - 2 - TH / 2;
+      var E = tagSideMat, tagTopMat0 = tagTopMat, plainMat0 = plainMat;
+      if (tagKind === 'fabric') { E = fabricMat; tagTopMat = whiteTagMat; plainMat = fabricMat; }
+      tag = new THREE.Group();
+      var top = new THREE.Mesh(new THREE.BoxGeometry(TW + TT, TT, TH), [E, E, tagTopMat, E, E, E]);
+      top.position.set(w / 2 + TT - (TW + TT) / 2, THICK + TT / 2 + 0.006, zc);
+      var side = new THREE.Mesh(new THREE.BoxGeometry(TT, THICK + 2 * TT, TH), [plainMat, E, E, E, E, E]);
+      side.position.set(w / 2 + TT / 2 + 0.006, THICK / 2, zc);
+      var under = new THREE.Mesh(new THREE.BoxGeometry(UNDER + TT, TT, TH), [E, E, E, plainMat, E, E]);
+      under.position.set(w / 2 + TT - (UNDER + TT) / 2, -TT / 2 - 0.006, zc);
+      [top, side, under].forEach(function (m) { m.castShadow = true; tag.add(m); });
+      tagTopMat = tagTopMat0; plainMat = plainMat0;
+    } else {
+      var PW = 7.8, PH = 2;
+      tag = new THREE.Mesh(new THREE.PlaneGeometry(PW, PH), printMat);
+      tag.rotation.x = -Math.PI / 2;
+      tag.position.set(w / 2 - 1 - PW / 2, THICK + 0.005, h / 2 - 1 - PH / 2);
+    }
+    pivot.add(tag);
+
+    if (sceneName !== 'studio') layoutRoom();
+    var s = Math.max(w, h) * 1.2 + (sceneName !== 'studio' ? 60 : 0);
+    sun.shadow.camera.left = -s; sun.shadow.camera.right = s;
+    sun.shadow.camera.top = s; sun.shadow.camera.bottom = -s;
+    sun.shadow.camera.updateProjectionMatrix();
+
+    wOut.textContent = w + ' см';
+    hOut.textContent = h + ' см';
+    dims.textContent = KIND === 'coasters' ? '10 × 10 × 0,4 см · 4 шт' : w + ' × ' + h + ' × 0,3 см' + (KIND === 'bundle' ? ' + 4 подставки' : '');
+    var p = price(w, h);
+    priceEl.innerHTML = '<span>Цена:</span>' + p + ' BYN';
+    buy.setAttribute('href', '#order:Shev Desk Pad Custom ' + color + ' (Ширина ' + w + ' Глубина ' + h + ')=' + p);
+    var fw = KIND === 'coasters' ? 26 : KIND === 'bundle' ? w + 36 : w, fh = KIND === 'coasters' ? 26 : h;
+    fitTarget = sceneName === 'studio' ? fitDistance(fw, fh) : fitDistance(fw + 30, fh + 46);
+    invalidate();
+  }
+
+  var yaw = -0.45, pitch = 0.62, tYaw = yaw, tPitch = pitch;
+  var dist = 200, fitTarget = 200, zoom = 1, tZoom = 1;
+
+  function fitDistance(w, h) {
+    var aspect = camera.aspect || 1;
+    var vFov = THREE.MathUtils.degToRad(camera.fov);
+    var hFov = 2 * Math.atan(Math.tan(vFov / 2) * aspect);
+    var r = Math.sqrt(w * w + h * h) / 2;
+    return Math.max(r / Math.sin(vFov / 2), r / Math.sin(hFov / 2)) * 1.05;
+  }
+
+  function resize() {
+    var w = stage.clientWidth, h = stage.clientHeight;
+    if (!w || !h) return;
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+    build();
+    render();
+  }
+
+  function place() {
+    var d = dist * zoom;
+    var tz = sceneName === 'studio' ? 0 : -14;
+    camera.position.set(Math.sin(yaw) * Math.cos(pitch) * d, Math.sin(pitch) * d, tz + Math.cos(yaw) * Math.cos(pitch) * d);
+    camera.lookAt(0, 0, tz);
+    if (scene.fog) { scene.fog.near = d * 1.25; scene.fog.far = d * 2.6; }
+  }
+
+  function render() {
+    place();
+    if (shadowDirty) { renderer.shadowMap.needsUpdate = true; shadowDirty = false; }
+    renderer.render(scene, camera);
+  }
+
+  var dragging = false, lastX = 0, lastY = 0, idle = 0;
+  var ray = new THREE.Raycaster(), ndc = new THREE.Vector2(), grabbed = null, grabOff = new THREE.Vector3();
+  var dragPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), hitP = new THREE.Vector3();
+  function setNdc(e) {
+    var r = renderer.domElement.getBoundingClientRect();
+    ndc.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1);
+    ray.setFromCamera(ndc, camera);
+  }
+  function pickables() {
+    if (sceneName === 'studio') return [];
+    var list = [];
+    if (laptop.visible) list.push(laptop);
+    if (keyboard.visible) list.push(keyboard, mouse);
+    Object.keys(decorItems).forEach(function (k) { var o = decorItems[k].obj; if (o && o.visible && o.userData.draggable) list.push(o); });
+    return list;
+  }
+  function pick(e) {
+    var list = pickables(); if (!list.length) return null;
+    setNdc(e);
+    var hits = ray.intersectObjects(list, true);
+    if (!hits.length) return null;
+    var o = hits[0].object;
+    while (o && list.indexOf(o) < 0) o = o.parent;
+    return o;
+  }
+  stage.addEventListener('pointermove', function (e) {
+    if (dragging || grabbed || e.pointerType !== 'mouse') return;
+    stage.style.cursor = pick(e) ? 'move' : '';
+  });
+  stage.addEventListener('pointerdown', function (e) {
+    if (e.target.closest('button')) return;
+    var g = pick(e);
+    if (g) {
+      grabbed = g;
+      dragPlane.constant = -g.position.y;
+      ray.ray.intersectPlane(dragPlane, hitP);
+      grabOff.copy(g.position).sub(hitP);
+      stage.setPointerCapture(e.pointerId);
+      hint.style.opacity = 0;
+      idle = -1e9;
+      return;
+    }
+    dragging = true; lastX = e.clientX; lastY = e.clientY;
+    stage.classList.add('is-drag');
+    stage.setPointerCapture(e.pointerId);
+    hint.style.opacity = 0;
+    setView(null);
+  });
+  stage.addEventListener('pointermove', function (e) {
+    if (grabbed) {
+      setNdc(e);
+      if (!ray.ray.intersectPlane(dragPlane, hitP)) return;
+      var x = hitP.x + grabOff.x, z = hitP.z + grabOff.z;
+      x = Math.max(-deskBounds[0], Math.min(deskBounds[0], x));
+      z = Math.max(deskBounds[2] - deskBounds[1], Math.min(deskBounds[2] + deskBounds[1], z));
+      grabbed.position.x = x; grabbed.position.z = z;
+      grabbed.position.y = onPad(x, z) ? onPadY() : 0;
+      dragPlane.constant = -grabbed.position.y;
+      grabbed.userData.userPos = [x, z];
+      invalidate();
+      return;
+    }
+    if (!dragging) return;
+    tYaw -= (e.clientX - lastX) * 0.008;
+    tPitch = Math.min(1.53, Math.max(0.3, tPitch - (e.clientY - lastY) * 0.006));
+    lastX = e.clientX; lastY = e.clientY;
+  });
+  function stop() { dragging = false; grabbed = null; stage.classList.remove('is-drag'); idle = 0; }
+  stage.addEventListener('pointerup', stop);
+  stage.addEventListener('pointercancel', stop);
+  stage.addEventListener('wheel', function (e) {
+    e.preventDefault();
+    tZoom = Math.min(1.8, Math.max(0.45, tZoom * (1 + e.deltaY * 0.001)));
+  }, { passive: false });
+
+  var viewBtns = root.querySelectorAll('[data-view]');
+  function setView(v) {
+    viewBtns.forEach(function (b) { b.classList.toggle('is-on', b.dataset.view === v); });
+    if (v === 'top') { tYaw = 0; tPitch = 1.53; tZoom = 1; }
+    if (v === '3d') { tYaw = -0.45; tPitch = 0.62; tZoom = 1; }
+  }
+  viewBtns.forEach(function (b) { b.addEventListener('click', function () { setView(b.dataset.view); hint.style.opacity = 0; }); });
+
+  root.querySelectorAll('.sdc__color').forEach(function (b) {
+    b.addEventListener('click', function () {
+      root.querySelectorAll('.sdc__color').forEach(function (x) { x.classList.remove('is-on'); });
+      b.classList.add('is-on');
+      color = b.dataset.color;
+      applyColor(); build();
+    });
+  });
+  wIn.addEventListener('input', build);
+  hIn.addEventListener('input', build);
+
+  buy.addEventListener('click', function () { build(); });
+
+  new ResizeObserver(resize).observe(stage);
+  applyColor(); build(); resize();
+  dist = fitTarget;
+
+  var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var onScreen = true;
+  new IntersectionObserver(function (en) { onScreen = en[0].isIntersecting; if (onScreen) dirty = true; }).observe(stage);
+  var last = performance.now();
+  function loop(now) {
+    requestAnimationFrame(loop);
+    var dt = Math.min(0.05, (now - last) / 1000); last = now;
+    if (!onScreen || document.hidden) return;
+    idle += dt;
+    var auto = !dragging && !reduced && idle > 4 && tPitch < 1.5 && booted;
+    if (auto) tYaw -= dt * 0.12;
+    var k = 1 - Math.pow(0.0015, dt);
+    var moving = Math.abs(tYaw - yaw) + Math.abs(tPitch - pitch) + Math.abs(tZoom - zoom) + Math.abs(fitTarget - dist) / 100 > 0.0005;
+    yaw += (tYaw - yaw) * k;
+    pitch += (tPitch - pitch) * k;
+    dist += (fitTarget - dist) * k;
+    zoom += (tZoom - zoom) * k;
+    if (moving || auto || dirty) { dirty = false; render(); }
+  }
+  requestAnimationFrame(loop);
+})();
+</script>
