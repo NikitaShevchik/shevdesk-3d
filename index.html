@@ -80,7 +80,7 @@
         <p>Разработка Shev Desk, 2026. Покрутите коврик на разных столах — размеры ноутбука, клавиатуры и мышки реальные, так проще понять, как он ляжет у вас.</p>
         <p>Открытый код — <a href="https://github.com/NikitaShevchik/shevdesk-3d" target="_blank" rel="noopener">GitHub</a></p>
         <p>Хотите такой же 3D-конструктор для своего магазина? Пишите:<br><a href="mailto:contact@shevdesk.com">contact@shevdesk.com</a></p>
-        <small>3D-модели: MacBook Pro — jackbaeten, Magic Mouse — Umezawa, Magic Keyboard — infohack (CC BY 4.0, Sketchfab). Текстуры, окружение, растение и лампа — Poly Haven, пробка — ambientCG (CC0). three.js (MIT). Apple, MacBook и Magic Mouse — товарные знаки Apple Inc.</small>
+        <small>3D-модели: MacBook Pro — jackbaeten, Magic Mouse — Umezawa, Magic Keyboard — infohack (CC BY 4.0, Sketchfab). Текстуры, окружение и предметы на столах — Poly Haven, пробка — ambientCG (CC0). three.js (MIT). Apple, MacBook и Magic Mouse — товарные знаки Apple Inc.</small>
       </div>
     </div>
     <div class="sdc__dims" id="sdcDims">80 × 40 × 0,3 см</div>
@@ -254,7 +254,7 @@ import { MeshoptDecoder } from 'https://esm.sh/three@0.158.0/examples/jsm/libs/m
   var deskAlpha = (function () {
     var S = 256, cv = document.createElement('canvas'); cv.width = cv.height = S;
     var c = cv.getContext('2d'), img = c.createImageData(S, S);
-    function f(u) { var d = Math.abs(u - 0.5) * 2; var t = Math.min(1, Math.max(0, (d - 0.42) / 0.55)); return 1 - t * t * (3 - 2 * t); }
+    function f(u) { var d = Math.abs(u - 0.5) * 2; var t = Math.min(1, Math.max(0, (d - 0.64) / 0.34)); return 1 - t * t * (3 - 2 * t); }
     for (var y = 0; y < S; y++) for (var x = 0; x < S; x++) {
       var v = Math.round(255 * f((x + 0.5) / S) * f((y + 0.5) / S)), i = (y * S + x) * 4;
       img.data[i] = img.data[i + 1] = img.data[i + 2] = v; img.data[i + 3] = 255;
@@ -570,10 +570,11 @@ import { MeshoptDecoder } from 'https://esm.sh/three@0.158.0/examples/jsm/libs/m
   });
 
   var gltfCache = {};
-  function loadModel(id, done) {
+  function loadModel(id, done, silent) {
     if (gltfCache[id]) { if (gltfCache[id].obj) done(gltfCache[id].obj); else gltfCache[id].cbs.push(done); return; }
     var e = gltfCache[id] = { cbs: [done] };
-    LM.itemStart('ph:' + id);
+    var LMx = silent ? { itemStart: function () {}, itemEnd: function () {} } : LM;
+    LMx.itemStart('ph:' + id);
     fetch('https://api.polyhaven.com/files/' + id).then(function (r) { return r.json(); }).then(function (info) {
       var f = info.gltf['1k'].gltf, map = {};
       Object.keys(f.include).forEach(function (k) { map[k] = f.include[k].url; });
@@ -584,13 +585,52 @@ import { MeshoptDecoder } from 'https://esm.sh/three@0.158.0/examples/jsm/libs/m
         g.scene.traverse(function (o) { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
         e.obj = g.scene;
         e.cbs.forEach(function (cb) { cb(e.obj); });
-        LM.itemEnd('ph:' + id);
-      }, undefined, function () { LM.itemEnd('ph:' + id); });
-    }).catch(function () { LM.itemEnd('ph:' + id); });
+        LMx.itemEnd('ph:' + id);
+      }, undefined, function () { LMx.itemEnd('ph:' + id); });
+    }).catch(function () { LMx.itemEnd('ph:' + id); });
   }
-  var plant = null, lamp = null;
-  loadModel('potted_plant_04', function (o) { plant = o; o.scale.setScalar(135); room.add(o); layoutRoom(); });
-  loadModel('desk_lamp_arm_01', function (o) { lamp = o; room.add(o); layoutRoom(); });
+
+  var DECOR = {
+    oak: [['potted_plant_04', 'RB', 0.3, 17], ['croissant', 'RF', 0.6, 13], ['round_spectacles', 'LF', -0.4, 14]],
+    walnut: [['stationery_supplies', 'RB', -0.3, 16], ['office_notepads', 'RF', 0.25, 18], ['decorative_book_set_01', 'L', 0.5, 26]],
+    rosewood: [['rubber_duck_toy', 'RF', -0.7, 9], ['circuit_board', 'R', 0.2, 22], ['retro_multimeter', 'RB', -0.4, 10], ['lightbulb_led', 'LF', 0, 6]],
+    ash: [['strawberry_chocolate_cake', 'RB', 0, 16], ['portable_cassette_player', 'RF', 0.5, 12], ['food_apple_01', 'LF', 0, 7.5]],
+    blackoak: [['Camera_01', 'RF', -0.5, 13], ['binder_notebook', 'L', 0.3, 26], ['alarm_clock_01', 'RB', -0.3, 10]],
+    black: [['desk_lamp_arm_01', 'L', 0.9, 0], ['vintage_pocket_watch', 'RF', 0.3, 5], ['decorative_book_set_01', 'RB', -0.4, 24]]
+  };
+  var MAXSIZE = 42;
+  var decorItems = {};
+  function slotPos(slot, w, h) {
+    if (KIND === 'bundle' && slot.charAt(0) === 'R') w += 52;
+    switch (slot) {
+      case 'R': return [w / 2 + 17, -h / 2 + 8];
+      case 'RB': return [w / 2 + 20, -h / 2 - 16];
+      case 'RF': return [w / 2 + 15, h / 2 - 5];
+      case 'L': return [-w / 2 - 20, -h / 2 - 20];
+      case 'LF': return [-w / 2 - 14, h / 2 - 6];
+    }
+    return [0, 0];
+  }
+  function ensureDecor(name) {
+    (DECOR[name] || []).forEach(function (d, i) {
+      var key = name + ':' + i;
+      if (decorItems[key]) return;
+      decorItems[key] = { def: d, obj: null, scene: name };
+      loadModel(d[0], function (src) {
+        var o = new THREE.Group(), inner = src.clone();
+        var box = new THREE.Box3().setFromObject(inner), size = box.getSize(new THREE.Vector3());
+        var mx = Math.max(size.x, size.z), target = d[3] || Math.min(mx, MAXSIZE);
+        if (mx > 0) { inner.scale.multiplyScalar(target / mx); box.setFromObject(inner); }
+        var c = box.getCenter(new THREE.Vector3());
+        inner.position.set(-c.x, -box.min.y, -c.z);
+        o.add(inner);
+        o.userData.draggable = true;
+        room.add(o);
+        decorItems[key].obj = o;
+        layoutRoom();
+      }, true);
+    });
+  }
 
   function onPadY() { return pivot.position.y + THICK; }
 
@@ -598,12 +638,12 @@ import { MeshoptDecoder } from 'https://esm.sh/three@0.158.0/examples/jsm/libs/m
     invalidate();
     if (sceneName === 'studio') return;
     var w = +wIn.value, h = +hIn.value, cfg = SCENES[sceneName];
-    var DW = Math.max(w * 1.6 + 360, 520), DD = Math.max(h * 1.6 + 300, 400);
+    var DW = Math.max(w + (KIND === 'bundle' ? 200 : 150), 180), DD = Math.max(h + 140, 160);
     desk.scale.set(DW, 1, DD);
-    desk.position.set(0, 0, -10);
+    desk.position.set(KIND === 'bundle' ? 26 : 0, 0, -14);
     var m = deskMat(cfg);
     if (m.alphaMap !== deskAlpha) { m.alphaMap = deskAlpha; m.transparent = true; m.depthWrite = false; m.needsUpdate = true; }
-    ['map', 'normalMap', 'roughnessMap'].forEach(function (k) { if (m[k]) m[k].repeat.set(DW / 110, DD / 110); });
+    ['map', 'normalMap', 'roughnessMap'].forEach(function (k) { if (m[k]) m[k].repeat.set(DW / 90, DD / 90); });
     m.color.set(cfg.woodTint);
     desk.material = m;
 
@@ -625,8 +665,28 @@ import { MeshoptDecoder } from 'https://esm.sh/three@0.158.0/examples/jsm/libs/m
       keyboard.position.set(-w / 2 - 19, 0, 0);
       mouse.position.set(0, py, 0);
     }
-    if (plant) { plant.visible = cfg.extra === 'plant'; plant.position.set(w / 2 + 22, 0, -h / 2 - 12); }
-    if (lamp) { lamp.visible = cfg.extra === 'lamp'; lamp.position.set(-w / 2 - 18, 0, -h / 2 - 34); lamp.rotation.y = 0.9; }
+    ensureDecor(sceneName);
+    Object.keys(decorItems).forEach(function (k) {
+      var it = decorItems[k]; if (!it.obj) return;
+      it.obj.visible = it.scene === sceneName;
+      var p = slotPos(it.def[1], w, h);
+      it.obj.position.set(p[0], 0, p[1]);
+      it.obj.rotation.y = it.def[2] || 0;
+    });
+    [laptop, keyboard, mouse].concat(Object.keys(decorItems).map(function (k) { return decorItems[k].obj; })).forEach(function (o) {
+      if (!o || !o.userData.userPos) return;
+      o.position.x = o.userData.userPos[0]; o.position.z = o.userData.userPos[1];
+      o.position.y = onPad(o.position.x, o.position.z) ? py : 0;
+    });
+    deskBounds = [DW / 2 * 0.62, DD / 2 * 0.62, desk.position.z];
+  }
+  var deskBounds = [100, 100, 0];
+  function onPad(x, z) {
+    var w = +wIn.value, h = +hIn.value;
+    return KIND !== 'coasters' && Math.abs(x) < w / 2 - 1 && Math.abs(z) < h / 2 - 1;
+  }
+  function resetUserPos() {
+    [laptop, keyboard, mouse].concat(Object.keys(decorItems).map(function (k) { return decorItems[k].obj; })).forEach(function (o) { if (o) delete o.userData.userPos; });
   }
 
   function applyScene() {
@@ -634,6 +694,7 @@ import { MeshoptDecoder } from 'https://esm.sh/three@0.158.0/examples/jsm/libs/m
     room.visible = on;
     floor.visible = !on;
     scene.fog = on ? new THREE.Fog(WORLD, 200, 600) : null;
+    hint.textContent = on ? 'Потяните, чтобы повернуть · предметы можно двигать' : 'Потяните, чтобы повернуть коврик';
     scene.environment = on ? envMap : null;
     hemi.intensity = on ? cfg.hemi : 1.6;
     sun.color.set(on ? cfg.sunColor : 0xffffff);
@@ -642,6 +703,7 @@ import { MeshoptDecoder } from 'https://esm.sh/three@0.158.0/examples/jsm/libs/m
       aluMat.color.set(cfg.alu); macBody.forEach(function (mm) { mm.color.set(cfg.alu); mm.envMapIntensity = cfg.env; }); kbBaseMat.color.set(cfg.kbBase); kbKeyMat.color.set(cfg.kbKeys); mouseMat.color.set(cfg.mouse);
       [aluMat, kbBaseMat, kbKeyMat, mouseMat, blackMat].forEach(function (mm) { mm.envMapIntensity = cfg.env; });
       topMat.envMapIntensity = 0.12;
+      coasterTop.envMapIntensity = 0.12;
     }
     layoutRoom();
     build();
@@ -655,6 +717,7 @@ import { MeshoptDecoder } from 'https://esm.sh/three@0.158.0/examples/jsm/libs/m
     b.addEventListener('click', function () {
       root.querySelectorAll('[data-setup]').forEach(function (x) { x.classList.toggle('is-on', x === b); });
       setup = b.dataset.setup;
+      resetUserPos();
       layoutRoom();
     });
   });
@@ -662,6 +725,7 @@ import { MeshoptDecoder } from 'https://esm.sh/three@0.158.0/examples/jsm/libs/m
     b.addEventListener('click', function () {
       root.querySelectorAll('[data-scene]').forEach(function (x) { x.classList.toggle('is-on', x === b); });
       sceneName = b.dataset.scene;
+      resetUserPos();
       document.getElementById('sdcSetups').classList.toggle('is-shown', sceneName !== 'studio' && KIND !== 'coasters');
       var cfg = SCENES[sceneName];
       if (cfg.wood) {
@@ -782,7 +846,7 @@ import { MeshoptDecoder } from 'https://esm.sh/three@0.158.0/examples/jsm/libs/m
     priceEl.innerHTML = '<span>Цена:</span>' + p + ' BYN';
     buy.setAttribute('href', '#order:Shev Desk Pad Custom ' + color + ' (Ширина ' + w + ' Глубина ' + h + ')=' + p);
     var fw = KIND === 'coasters' ? 26 : KIND === 'bundle' ? w + 36 : w, fh = KIND === 'coasters' ? 26 : h;
-    fitTarget = sceneName === 'studio' ? fitDistance(fw, fh) : fitDistance(fw * 1.15 + 30, fh + 60);
+    fitTarget = sceneName === 'studio' ? fitDistance(fw, fh) : fitDistance(fw + 30, fh + 46);
     invalidate();
   }
 
@@ -812,7 +876,7 @@ import { MeshoptDecoder } from 'https://esm.sh/three@0.158.0/examples/jsm/libs/m
     var tz = sceneName === 'studio' ? 0 : -14;
     camera.position.set(Math.sin(yaw) * Math.cos(pitch) * d, Math.sin(pitch) * d, tz + Math.cos(yaw) * Math.cos(pitch) * d);
     camera.lookAt(0, 0, tz);
-    if (scene.fog) { scene.fog.near = d * 0.95; scene.fog.far = d * 1.9; }
+    if (scene.fog) { scene.fog.near = d * 1.25; scene.fog.far = d * 2.6; }
   }
 
   function render() {
@@ -822,8 +886,47 @@ import { MeshoptDecoder } from 'https://esm.sh/three@0.158.0/examples/jsm/libs/m
   }
 
   var dragging = false, lastX = 0, lastY = 0, idle = 0;
+  var ray = new THREE.Raycaster(), ndc = new THREE.Vector2(), grabbed = null, grabOff = new THREE.Vector3();
+  var dragPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), hitP = new THREE.Vector3();
+  function setNdc(e) {
+    var r = renderer.domElement.getBoundingClientRect();
+    ndc.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1);
+    ray.setFromCamera(ndc, camera);
+  }
+  function pickables() {
+    if (sceneName === 'studio') return [];
+    var list = [];
+    if (laptop.visible) list.push(laptop);
+    if (keyboard.visible) list.push(keyboard, mouse);
+    Object.keys(decorItems).forEach(function (k) { var o = decorItems[k].obj; if (o && o.visible) list.push(o); });
+    return list;
+  }
+  function pick(e) {
+    var list = pickables(); if (!list.length) return null;
+    setNdc(e);
+    var hits = ray.intersectObjects(list, true);
+    if (!hits.length) return null;
+    var o = hits[0].object;
+    while (o && list.indexOf(o) < 0) o = o.parent;
+    return o;
+  }
+  stage.addEventListener('pointermove', function (e) {
+    if (dragging || grabbed || e.pointerType !== 'mouse') return;
+    stage.style.cursor = pick(e) ? 'move' : '';
+  });
   stage.addEventListener('pointerdown', function (e) {
     if (e.target.closest('button')) return;
+    var g = pick(e);
+    if (g) {
+      grabbed = g;
+      dragPlane.constant = -g.position.y;
+      ray.ray.intersectPlane(dragPlane, hitP);
+      grabOff.copy(g.position).sub(hitP);
+      stage.setPointerCapture(e.pointerId);
+      hint.style.opacity = 0;
+      idle = -1e9;
+      return;
+    }
     dragging = true; lastX = e.clientX; lastY = e.clientY;
     stage.classList.add('is-drag');
     stage.setPointerCapture(e.pointerId);
@@ -831,12 +934,25 @@ import { MeshoptDecoder } from 'https://esm.sh/three@0.158.0/examples/jsm/libs/m
     setView(null);
   });
   stage.addEventListener('pointermove', function (e) {
+    if (grabbed) {
+      setNdc(e);
+      if (!ray.ray.intersectPlane(dragPlane, hitP)) return;
+      var x = hitP.x + grabOff.x, z = hitP.z + grabOff.z;
+      x = Math.max(-deskBounds[0], Math.min(deskBounds[0], x));
+      z = Math.max(deskBounds[2] - deskBounds[1], Math.min(deskBounds[2] + deskBounds[1], z));
+      grabbed.position.x = x; grabbed.position.z = z;
+      grabbed.position.y = onPad(x, z) ? onPadY() : 0;
+      dragPlane.constant = -grabbed.position.y;
+      grabbed.userData.userPos = [x, z];
+      invalidate();
+      return;
+    }
     if (!dragging) return;
     tYaw -= (e.clientX - lastX) * 0.008;
     tPitch = Math.min(1.53, Math.max(0.3, tPitch - (e.clientY - lastY) * 0.006));
     lastX = e.clientX; lastY = e.clientY;
   });
-  function stop() { dragging = false; stage.classList.remove('is-drag'); idle = 0; }
+  function stop() { dragging = false; grabbed = null; stage.classList.remove('is-drag'); idle = 0; }
   stage.addEventListener('pointerup', stop);
   stage.addEventListener('pointercancel', stop);
   stage.addEventListener('wheel', function (e) {
