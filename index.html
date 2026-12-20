@@ -1,13 +1,13 @@
-<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"><title>Shev Desk 3D</title><style>html,body{margin:0;height:100%;overflow:hidden;background:#eee}</style></head><body>
+<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"><title>Shev Desk 3D</title><style>html,body{margin:0;height:100%;overflow:hidden;background:#1f2023}</style></head><body>
 <style>
   @import url('https://fonts.googleapis.com/css2?family=Comfortaa:wght@300..700&display=swap');
   .sdc, .sdc * { margin: 0; padding: 0; box-sizing: border-box; font-family: "Comfortaa", sans-serif; }
-  .sdc { display: flex; height: calc(100vh - 50px); min-height: 560px; background: #eeeeee; color: #222; }
+  .sdc { display: flex; height: calc(100vh - 50px); min-height: 560px; background: #1f2023; color: #222; }
   .sdc__stage { position: relative; flex: 1; min-width: 0; overflow: hidden; cursor: grab; touch-action: none; }
   .sdc__stage.is-drag { cursor: grabbing; }
   .sdc__stage canvas { display: block; width: 100%; height: 100%; opacity: 0; transition: opacity .5s; }
   .sdc__dims { position: absolute; left: 20px; top: 20px; padding: 8px 14px; border-radius: 999px; background: rgba(255,255,255,.9); font-size: 14px; font-weight: 600; pointer-events: none; }
-  .sdc__hint { position: absolute; left: 50%; bottom: 18px; transform: translateX(-50%); padding: 6px 12px; border-radius: 999px; background: rgba(0,0,0,.55); color: #fff; font-size: 12px; pointer-events: none; transition: opacity .6s; white-space: nowrap; }
+  .sdc__hint { position: absolute; left: 50%; bottom: 18px; transform: translateX(-50%); padding: 6px 12px; border-radius: 999px; background: rgba(255,255,255,.14); color: #fff; font-size: 12px; pointer-events: none; backdrop-filter: blur(6px); transition: opacity .6s; white-space: nowrap; }
   .sdc__views { position: absolute; right: 16px; top: 16px; display: flex; gap: 6px; }
   .sdc__views button { padding: 8px 12px; border: 1px solid #ddd; border-radius: 999px; background: #fff; font-size: 13px; cursor: pointer; color: #333; }
   .sdc__views button.is-on { border-color: #333; }
@@ -17,17 +17,23 @@
   .sdc__setups { position: absolute; left: 50%; bottom: 52px; transform: translateX(-50%); display: none; gap: 6px; padding: 5px; border-radius: 999px; background: rgba(255,255,255,.85); backdrop-filter: blur(6px); white-space: nowrap; }
   .sdc__setups.is-shown { display: flex; }
   .sdc__embedbar { display: none; }
-  .sdc__credits { position: absolute; right: 12px; bottom: 8px; max-width: 46%; font-size: 9px; line-height: 1.3; color: rgba(0,0,0,.4); text-align: right; pointer-events: none; z-index: 2; }
+  .sdc__about { position: absolute; right: 14px; bottom: 14px; z-index: 4; }
+  .sdc__q { width: 34px; height: 34px; border-radius: 50%; border: 1px solid rgba(255,255,255,.25); background: rgba(255,255,255,.1); color: #fff; font: 600 16px/32px inherit; font-family: inherit; cursor: pointer; backdrop-filter: blur(6px); }
+  .sdc__card { position: absolute; right: 0; bottom: 44px; width: 300px; padding: 16px 16px 12px; border-radius: 14px; background: rgba(255,255,255,.97); color: #222; font-size: 13px; line-height: 1.45; box-shadow: 0 12px 40px rgba(0,0,0,.35); opacity: 0; transform: translateY(6px); pointer-events: none; transition: opacity .2s, transform .2s; }
+  .sdc__card b { font-size: 15px; }
+  .sdc__card p { margin: 8px 0 0; }
+  .sdc__card a { color: #222; text-decoration: underline; }
+  .sdc__card small { display: block; margin-top: 12px; padding-top: 10px; border-top: 1px solid #eee; font-size: 10px; line-height: 1.4; color: #888; }
+  .sdc__about:hover .sdc__card, .sdc__about.is-open .sdc__card { opacity: 1; transform: none; pointer-events: auto; }
   .sdc--embed { height: 100vh; min-height: 0; }
   .sdc--embed .sdc__panel { display: none; }
   .sdc--embed .sdc__embedbar { display: flex; position: absolute; left: 0; right: 0; top: 0; z-index: 3; align-items: center; justify-content: space-between; padding: 12px 14px 0 16px; pointer-events: none; }
   .sdc--embed .sdc__embedtitle { font-size: 15px; font-weight: 700; padding: 8px 14px; border-radius: 999px; background: rgba(255,255,255,.9); max-width: 70%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .sdc--embed .sdc__close { pointer-events: auto; width: 40px; height: 40px; border: 0; border-radius: 50%; background: #111; color: #fff; font-size: 24px; line-height: 40px; cursor: pointer; }
   .sdc--embed .sdc__dims { top: 66px; }
-  .sdc--embed .sdc__credits { max-width: 26%; }
   .sdc--embed .sdc__scenes { top: 104px; }
   .sdc--embed .sdc__views { top: 66px; }
-  @media (max-width: 760px) { .sdc--embed .sdc__stage { height: 100vh; } .sdc__credits { max-width: 90%; bottom: 4px; } .sdc__setups { bottom: 40px; } }
+  @media (max-width: 760px) { .sdc--embed .sdc__stage { height: 100vh; } .sdc__setups { bottom: 40px; } }
   .sdc__loader { position: absolute; inset: 0; z-index: 5; display: flex; align-items: center; justify-content: center; background: #eeeeee; transition: opacity .4s; }
   .sdc__loader.is-soft { background: rgba(238,238,238,.55); backdrop-filter: blur(4px); }
   .sdc__loader.is-hidden { opacity: 0; pointer-events: none; }
@@ -67,7 +73,16 @@
       <div class="sdc__embedtitle" id="sdcTitle"></div>
       <button type="button" class="sdc__close" id="sdcClose" aria-label="Закрыть">×</button>
     </div>
-    <div class="sdc__credits">3D: MacBook — jackbaeten, Magic Mouse — Umezawa, Magic Keyboard — infohack (CC BY 4.0) · текстуры: Poly Haven, ambientCG (CC0)</div>
+    <div class="sdc__about">
+      <button type="button" class="sdc__q" aria-label="О конструкторе">?</button>
+      <div class="sdc__card">
+        <b>3D-конструктор Shev Desk</b>
+        <p>Разработка Shev Desk, 2026. Покрутите коврик на разных столах — размеры ноутбука, клавиатуры и мышки реальные, так проще понять, как он ляжет у вас.</p>
+        <p>Открытый код: <a href="https://github.com/NikitaShevchik/shevdesk-3d" target="_blank" rel="noopener">github.com/NikitaShevchik/shevdesk-3d</a></p>
+        <p>Хотите такой же 3D-конструктор для своего магазина? Пишите на <a href="mailto:contact@shevdesk.com">contact@shevdesk.com</a></p>
+        <small>3D-модели: MacBook Pro — jackbaeten, Magic Mouse — Umezawa, Magic Keyboard — infohack (CC BY 4.0, Sketchfab). Текстуры, окружение, растение и лампа — Poly Haven, пробка — ambientCG (CC0). three.js (MIT). Apple, MacBook и Magic Mouse — товарные знаки Apple Inc.</small>
+      </div>
+    </div>
     <div class="sdc__dims" id="sdcDims">80 × 40 × 0,3 см</div>
     <div class="sdc__scenes">
       <button type="button" data-scene="studio" class="is-on">Студия</button>
@@ -217,7 +232,37 @@ import { MeshoptDecoder } from 'https://esm.sh/three@0.158.0/examples/jsm/libs/m
   scene.add(sun);
   scene.add(sun.target);
 
-  var floor = new THREE.Mesh(new THREE.PlaneGeometry(4000, 4000), new THREE.ShadowMaterial({ opacity: 0.18 }));
+  var WORLD = 0x232427;
+  var worldBg = (function () {
+    var S = 1024, cv = document.createElement('canvas'); cv.width = cv.height = S;
+    var c = cv.getContext('2d');
+    var g = c.createRadialGradient(S * 0.5, S * 0.42, 0, S * 0.5, S * 0.5, S * 0.75);
+    g.addColorStop(0, '#34353a'); g.addColorStop(0.55, '#232427'); g.addColorStop(1, '#121214');
+    c.fillStyle = g; c.fillRect(0, 0, S, S);
+    c.filter = 'blur(60px)';
+    [[0.22, 0.3, 0.28, 'rgba(70,80,110,.28)'], [0.78, 0.25, 0.3, 'rgba(95,75,110,.2)'], [0.65, 0.78, 0.34, 'rgba(60,85,95,.2)'], [0.3, 0.75, 0.25, 'rgba(110,90,75,.12)']].forEach(function (b) {
+      c.fillStyle = b[3]; c.beginPath(); c.arc(b[0] * S, b[1] * S, b[2] * S, 0, Math.PI * 2); c.fill();
+    });
+    c.filter = 'none';
+    for (var i = 0; i < 260; i++) {
+      c.fillStyle = 'rgba(255,255,255,' + (Math.random() * 0.18).toFixed(3) + ')';
+      c.fillRect(Math.random() * S, Math.random() * S, 1.2, 1.2);
+    }
+    var t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; return t;
+  })();
+  scene.background = worldBg;
+  var deskAlpha = (function () {
+    var S = 256, cv = document.createElement('canvas'); cv.width = cv.height = S;
+    var c = cv.getContext('2d'), img = c.createImageData(S, S);
+    function f(u) { var d = Math.abs(u - 0.5) * 2; var t = Math.min(1, Math.max(0, (d - 0.42) / 0.55)); return 1 - t * t * (3 - 2 * t); }
+    for (var y = 0; y < S; y++) for (var x = 0; x < S; x++) {
+      var v = Math.round(255 * f((x + 0.5) / S) * f((y + 0.5) / S)), i = (y * S + x) * 4;
+      img.data[i] = img.data[i + 1] = img.data[i + 2] = v; img.data[i + 3] = 255;
+    }
+    c.putImageData(img, 0, 0);
+    return new THREE.CanvasTexture(cv);
+  })();
+  var floor = new THREE.Mesh(new THREE.PlaneGeometry(4000, 4000), new THREE.ShadowMaterial({ opacity: 0.45 }));
   floor.rotation.x = -Math.PI / 2;
   floor.position.y = -0.01;
   floor.receiveShadow = true;
@@ -377,7 +422,7 @@ import { MeshoptDecoder } from 'https://esm.sh/three@0.158.0/examples/jsm/libs/m
   }
   var woodCache = {};
 
-  var desk = new THREE.Mesh(new THREE.BoxGeometry(1, 4, 1), new THREE.MeshStandardMaterial());
+  var desk = new THREE.Mesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial());
   desk.receiveShadow = true;
   room.add(desk);
 
@@ -541,10 +586,11 @@ import { MeshoptDecoder } from 'https://esm.sh/three@0.158.0/examples/jsm/libs/m
     invalidate();
     if (sceneName === 'studio') return;
     var w = +wIn.value, h = +hIn.value, cfg = SCENES[sceneName];
-    var DW = Math.max(w + 320, 420), DD = Math.max(h + 220, 280);
+    var DW = Math.max(w * 1.6 + 360, 520), DD = Math.max(h * 1.6 + 300, 400);
     desk.scale.set(DW, 1, DD);
-    desk.position.set(0, -2, -10);
+    desk.position.set(0, 0, -10);
     var m = deskMat(cfg);
+    if (m.alphaMap !== deskAlpha) { m.alphaMap = deskAlpha; m.transparent = true; m.depthWrite = false; m.needsUpdate = true; }
     ['map', 'normalMap', 'roughnessMap'].forEach(function (k) { if (m[k]) m[k].repeat.set(DW / 110, DD / 110); });
     m.color.set(cfg.woodTint);
     desk.material = m;
@@ -575,8 +621,7 @@ import { MeshoptDecoder } from 'https://esm.sh/three@0.158.0/examples/jsm/libs/m
     var cfg = SCENES[sceneName], on = sceneName !== 'studio';
     room.visible = on;
     floor.visible = !on;
-    scene.background = on ? new THREE.Color(cfg.bg) : null;
-    scene.fog = on ? new THREE.Fog(cfg.bg, 200, 600) : null;
+    scene.fog = on ? new THREE.Fog(WORLD, 200, 600) : null;
     scene.environment = on ? envMap : null;
     hemi.intensity = on ? cfg.hemi : 1.6;
     sun.color.set(on ? cfg.sunColor : 0xffffff);
@@ -590,6 +635,10 @@ import { MeshoptDecoder } from 'https://esm.sh/three@0.158.0/examples/jsm/libs/m
     build();
   }
 
+  var about = root.querySelector('.sdc__about');
+  about.querySelector('.sdc__q').addEventListener('click', function (e) { e.stopPropagation(); about.classList.toggle('is-open'); });
+  document.addEventListener('pointerdown', function (e) { if (!about.contains(e.target)) about.classList.remove('is-open'); });
+  ['pointerdown', 'wheel'].forEach(function (ev) { about.addEventListener(ev, function (e) { e.stopPropagation(); }); });
   root.querySelectorAll('[data-setup]').forEach(function (b) {
     b.addEventListener('click', function () {
       root.querySelectorAll('[data-setup]').forEach(function (x) { x.classList.toggle('is-on', x === b); });
