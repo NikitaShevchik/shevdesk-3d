@@ -538,8 +538,8 @@ import { MeshoptDecoder } from 'https://esm.sh/three@0.158.0/examples/jsm/libs/m
       layoutRoom();
     }, undefined, function () { console.log('MODEL missing', url); });
   }
-  fitModel(ASSETS + 'models/keyboard.glb', keyboard, 41.9, 0);
-  fitModel(ASSETS + 'models/mouse.glb', mouse, 11.4, -Math.PI / 2);
+  fitModel(ASSETS + 'models/keyboard.glb', keyboard, 41.87, 0);
+  fitModel(ASSETS + 'models/mouse.glb', mouse, 11.35, -Math.PI / 2);
   laptop.userData.depth = 24.8;
   room.add(laptop);
   var macBody = [];
@@ -551,7 +551,7 @@ import { MeshoptDecoder } from 'https://esm.sh/three@0.158.0/examples/jsm/libs/m
     if (lidPivot) lidPivot.rotation.x = 0;
     var box = new THREE.Box3().setFromObject(m), size = box.getSize(new THREE.Vector3());
     m.userData.raw = size;
-    var sc = 35.6 / Math.max(size.x, size.z);
+    var sc = 35.57 / Math.max(size.x, size.z);
     m.scale.setScalar(sc);
     box = new THREE.Box3().setFromObject(m);
     var c = box.getCenter(new THREE.Vector3());
