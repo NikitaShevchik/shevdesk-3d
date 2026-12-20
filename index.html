@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"><title>Shev Desk 3D</title><style>html,body{margin:0;height:100%;overflow:hidden;background:#1f2023}</style></head><body>
+<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"><title>Shev Desk 3D</title><script>if(/[?&]embed=1/.test(location.search))document.documentElement.className+=" sd-embed";</script><style>html,body{margin:0;height:100%;overflow:hidden;background:#1f2023}.sd-embed .sdc__panel{display:none!important}.sd-embed .sdc__loader{z-index:50}</style></head><body>
 <style>
   @import url('https://fonts.googleapis.com/css2?family=Comfortaa:wght@300..700&display=swap');
   .sdc, .sdc * { margin: 0; padding: 0; box-sizing: border-box; font-family: "Comfortaa", sans-serif; }
@@ -80,7 +80,7 @@
         <p>Разработка Shev Desk, 2026. Покрутите коврик на разных столах — размеры ноутбука, клавиатуры и мышки реальные, так проще понять, как он ляжет у вас.</p>
         <p>Открытый код — <a href="https://github.com/NikitaShevchik/shevdesk-3d" target="_blank" rel="noopener">GitHub</a></p>
         <p>Хотите такой же 3D-конструктор для своего магазина? Пишите:<br><a href="mailto:contact@shevdesk.com">contact@shevdesk.com</a></p>
-        <small>3D-модели: MacBook Pro — jackbaeten, Magic Mouse — Umezawa, Magic Keyboard — infohack (CC BY 4.0, Sketchfab). Текстуры, окружение и предметы на столах — Poly Haven, пробка — ambientCG (CC0). three.js (MIT). Apple, MacBook и Magic Mouse — товарные знаки Apple Inc.</small>
+        <small>3D-модели: MacBook Pro — jackbaeten, Magic Mouse — Umezawa, Magic Keyboard — infohack (CC BY 4.0, Sketchfab). Текстуры и окружение — Poly Haven, пробка — ambientCG (CC0). three.js (MIT). Apple, MacBook и Magic Mouse — товарные знаки Apple Inc.</small>
       </div>
     </div>
     <div class="sdc__dims" id="sdcDims">80 × 40 × 0,3 см</div>
@@ -592,63 +592,7 @@ import { MeshoptDecoder } from 'https://esm.sh/three@0.158.0/examples/jsm/libs/m
     }).catch(function () { LMx.itemEnd('ph:' + id); });
   }
 
-  var DECOR = {
-    oak: [
-      { m: 'potted_plant_04', a: 'RB', x: 26, z: -18, s: 17 },
-      { m: 'books', a: 'LB', x: -30, z: -8, r: 0.3, s: 24 },
-      { m: 'mug', a: 'R', x: 13, z: -10, r: 2.2, s: 11, d: 1 },
-      { m: 'croissant', a: 'RF', x: 18, z: 6, r: 0.6, s: 13, d: 1 },
-      { m: 'round_spectacles', a: 'LF', x: -14, z: -2, r: 0.5, s: 14, d: 1 }
-    ],
-    walnut: [
-      { m: 'tablet', a: 'L', x: -24, z: 0, r: 0.15, s: 34, d: 1 },
-      { m: 'spray_paint_bottles', a: 'RB', x: 34, z: -22, s: 15 },
-      { m: 'notepad', a: 'RF', x: 18, z: 4, r: -0.3, s: 21, d: 1 },
-      { m: 'postit', a: 'R', x: 14, z: -4, r: 0.4, s: 8, d: 1 },
-      { m: 'mug', a: 'LB', x: -14, z: -14, r: 1, s: 11, d: 1 },
-      { m: 'potted_plant_02', a: 'LB', x: -36, z: -26, s: 22 }
-    ],
-    rosewood: [
-      { m: 'powerstrip', a: 'LB', x: -28, z: -24, r: 0.2, s: 32 },
-      { m: 'rpi', a: 'RB', x: 16, z: -20, r: 0.3, s: 9 },
-      { m: 'retro_multimeter', a: 'RB', x: 34, z: -6, r: -0.4, s: 10 },
-      { m: 'can', a: 'RB', x: 8, z: -30, s: 6.6 },
-      { m: 'phone', a: 'R', x: 14, z: 2, r: 0.25, s: 16, d: 1 },
-      { m: 'phone', a: 'R', x: 26, z: -8, r: -0.5, s: 16, d: 1 },
-      { m: 'usbc', a: 'R', x: 22, z: 10, r: 1.2, s: 22, d: 1 },
-      { m: 'usbc', a: 'LB', x: -16, z: -6, r: 2.6, s: 22, d: 1 },
-      { m: 'powerbank', a: 'RF', x: 30, z: -2, r: 0.4, s: 14, d: 1 },
-      { m: 'headphones', a: 'LF', x: -22, z: -4, r: -0.6, s: 19, d: 1 },
-      { m: 'rubber_duck_toy', a: 'LF', x: -12, z: 12, r: 0.7, s: 9, d: 1 }
-    ],
-    ash: [
-      { m: 'popcorn', a: 'RB', x: 20, z: -10, s: 16 },
-      { m: 'can', a: 'RB', x: 34, z: -22, s: 6.6 },
-      { m: 'chips', a: 'RF', x: 20, z: 2, r: -0.5, s: 20, d: 1 },
-      { m: 'glasses3d', a: 'F', x: 22, z: 12, r: 0.3, s: 14, d: 1 },
-      { m: 'vr', a: 'LB', x: -24, z: -6, r: 0.6, s: 19, d: 1 },
-      { m: 'remote', a: 'LF', x: -14, z: 2, r: -0.4, s: 17, d: 1 },
-      { m: 'phone', a: 'LF', x: -28, z: 10, r: 0.2, s: 16, d: 1 }
-    ],
-    blackoak: [
-      { m: 'binder_notebook', a: 'L', x: -26, z: 4, r: 0.25, s: 26 },
-      { m: 'alarm_clock_01', a: 'RB', x: 24, z: -22, r: -0.4, s: 10 },
-      { m: 'Camera_01', a: 'RF', x: 18, z: 0, r: -0.6, s: 14, d: 1 },
-      { m: 'film', a: 'R', x: 16, z: -12, r: 0.3, s: 5, d: 1 },
-      { m: 'film', a: 'R', x: 22, z: -15, r: 1.4, s: 5, d: 1 },
-      { m: 'magnifying_glass_01', a: 'F', x: -8, z: 12, r: 0.9, rx: -Math.PI / 2, s: 15, d: 1 },
-      { m: 'mug', a: 'LB', x: -14, z: -14, r: 2, s: 11, d: 1 }
-    ],
-    black: [
-      { m: 'vintage_oil_lamp', a: 'LB', x: -16, z: -18, s: 12 },
-      { m: 'seadogs_compass', a: 'RF', x: 14, z: 2, r: 0.4, s: 11, d: 1 },
-      { m: 'vintage_binocular', a: 'RB', x: 20, z: -14, r: -0.6, s: 16, d: 1 },
-      { m: 'Camera_01', a: 'LF', x: -18, z: -6, r: 0.5, s: 14, d: 1 },
-      { m: 'vintage_pocket_watch', a: 'RF', x: 12, z: 14, r: 0.7, rx: -Math.PI / 2, s: 5, d: 1 },
-      { m: 'books', a: 'R', x: 30, z: 6, r: -0.2, s: 24 },
-      { m: 'round_spectacles', a: 'LB', x: -32, z: -4, r: -0.4, s: 14, d: 1 }
-    ]
-  };
+  var DECOR = {};
   var propCache = {};
   function loadProp(name, done) {
     var e = propCache[name];

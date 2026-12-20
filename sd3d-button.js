@@ -17,8 +17,8 @@
 
   var css = document.createElement('style');
   css.textContent =
-    '.sd3d-btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;max-width:360px;margin:12px 0 0;padding:13px 18px;border:1px solid #111;border-radius:10px;background:#fff;color:#111;font-family:inherit;font-size:15px;font-weight:500;line-height:1.2;cursor:pointer;transition:background .2s,color .2s}' +
-    '.sd3d-btn:hover{background:#111;color:#fff}' +
+    '.sd3d-btn{display:flex!important;align-items:center;justify-content:center;gap:8px;width:100%;max-width:360px;min-height:45px;margin:12px 0 0;padding:0 18px!important;border:1px solid var(--sd3d-c,#262626)!important;border-radius:5px;background:#fff!important;color:var(--sd3d-c,#262626)!important;font-family:Comfortaa,Arial,sans-serif;font-size:14px;font-weight:700;line-height:1.2;cursor:pointer;transition:background .2s,color .2s}' +
+    '.sd3d-btn:hover{background:var(--sd3d-c,#262626)!important;color:#fff!important}' +
     '.sd3d-btn svg{width:18px;height:18px;flex:none}' +
     '.sd3d-modal{position:fixed;inset:0;z-index:2147483000;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .25s}' +
     '.sd3d-modal.is-on{opacity:1}' +
@@ -52,6 +52,19 @@
     requestAnimationFrame(function () { m.classList.add('is-on'); });
   }
 
+  function match(b, box) {
+    var ref = box.querySelector('.t-store__prod-popup__btn, .js-store-prod-btn, .t-btn');
+    if (!ref) return;
+    var cs = getComputedStyle(ref), txt = ref.querySelector('.t-store__prod-popup__btn-txt, td, span') || ref, ct = getComputedStyle(txt);
+    var bg = cs.backgroundColor && cs.backgroundColor !== 'rgba(0, 0, 0, 0)' ? cs.backgroundColor : '#262626';
+    b.style.fontFamily = ct.fontFamily;
+    b.style.fontSize = ct.fontSize;
+    b.style.fontWeight = ct.fontWeight;
+    b.style.borderRadius = cs.borderRadius;
+    b.style.minHeight = cs.height;
+    b.style.setProperty('--sd3d-c', bg);
+  }
+
   function scan() {
     var names = document.querySelectorAll('.t-store__product-popup .js-store-prod-name, .t-store__product-snippet .js-store-prod-name, .t-popup_show .js-store-prod-name');
     Array.prototype.forEach.call(names, function (nameEl) {
@@ -72,6 +85,7 @@
       var anchor = box.querySelector('.js-store-buttons-wrapper, .t-store__prod-popup__btn-wrapper, .t-store__card__btns-wrapper');
       if (anchor) anchor.parentNode.insertBefore(b, anchor.nextSibling);
       else nameEl.parentNode.insertBefore(b, nameEl.nextSibling);
+      match(b, box);
     });
   }
 
