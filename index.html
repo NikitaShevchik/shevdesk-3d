@@ -228,7 +228,9 @@ import { MeshoptDecoder } from 'https://esm.sh/three@0.158.0/examples/jsm/libs/m
   sun.position.set(-120, 260, 160);
   sun.castShadow = true;
   sun.shadow.mapSize.set(MOBILE ? 1024 : 2048, MOBILE ? 1024 : 2048);
-  sun.shadow.bias = -0.0005;
+  sun.shadow.bias = -0.0001;
+  sun.shadow.normalBias = 0.02;
+  sun.shadow.camera.near = 150; sun.shadow.camera.far = 500;
   scene.add(sun);
   scene.add(sun.target);
 
