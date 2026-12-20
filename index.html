@@ -591,44 +591,106 @@ import { MeshoptDecoder } from 'https://esm.sh/three@0.158.0/examples/jsm/libs/m
   }
 
   var DECOR = {
-    oak: [['potted_plant_04', 'RB', 0.3, 17], ['croissant', 'RF', 0.6, 13], ['round_spectacles', 'LF', -0.4, 14]],
-    walnut: [['stationery_supplies', 'RB', -0.3, 16], ['office_notepads', 'RF', 0.25, 18], ['decorative_book_set_01', 'L', 0.5, 26]],
-    rosewood: [['rubber_duck_toy', 'RF', -0.7, 9], ['circuit_board', 'R', 0.2, 22], ['retro_multimeter', 'RB', -0.4, 10], ['lightbulb_led', 'LF', 0, 6]],
-    ash: [['strawberry_chocolate_cake', 'RB', 0, 16], ['portable_cassette_player', 'RF', 0.5, 12], ['food_apple_01', 'LF', 0, 7.5]],
-    blackoak: [['Camera_01', 'RF', -0.5, 13], ['binder_notebook', 'L', 0.3, 26], ['alarm_clock_01', 'RB', -0.3, 10]],
-    black: [['desk_lamp_arm_01', 'L', 0.9, 0], ['vintage_pocket_watch', 'RF', 0.3, 5], ['decorative_book_set_01', 'RB', -0.4, 24]]
+    oak: [
+      { m: 'potted_plant_04', a: 'RB', x: 26, z: -18, s: 17 },
+      { m: 'books', a: 'LB', x: -30, z: -8, r: 0.3, s: 24 },
+      { m: 'mug', a: 'R', x: 13, z: -10, r: 2.2, s: 11, d: 1 },
+      { m: 'croissant', a: 'RF', x: 18, z: 6, r: 0.6, s: 13, d: 1 },
+      { m: 'round_spectacles', a: 'LF', x: -14, z: -2, r: 0.5, s: 14, d: 1 }
+    ],
+    walnut: [
+      { m: 'tablet', a: 'L', x: -24, z: 0, r: 0.15, s: 34, d: 1 },
+      { m: 'spray_paint_bottles', a: 'RB', x: 34, z: -22, s: 15 },
+      { m: 'notepad', a: 'RF', x: 18, z: 4, r: -0.3, s: 21, d: 1 },
+      { m: 'postit', a: 'R', x: 14, z: -4, r: 0.4, s: 8, d: 1 },
+      { m: 'mug', a: 'LB', x: -14, z: -14, r: 1, s: 11, d: 1 },
+      { m: 'potted_plant_02', a: 'LB', x: -36, z: -26, s: 22 }
+    ],
+    rosewood: [
+      { m: 'powerstrip', a: 'LB', x: -28, z: -24, r: 0.2, s: 32 },
+      { m: 'rpi', a: 'RB', x: 16, z: -20, r: 0.3, s: 9 },
+      { m: 'retro_multimeter', a: 'RB', x: 34, z: -6, r: -0.4, s: 10 },
+      { m: 'can', a: 'RB', x: 8, z: -30, s: 6.6 },
+      { m: 'phone', a: 'R', x: 14, z: 2, r: 0.25, s: 16, d: 1 },
+      { m: 'phone', a: 'R', x: 26, z: -8, r: -0.5, s: 16, d: 1 },
+      { m: 'usbc', a: 'R', x: 22, z: 10, r: 1.2, s: 22, d: 1 },
+      { m: 'usbc', a: 'LB', x: -16, z: -6, r: 2.6, s: 22, d: 1 },
+      { m: 'powerbank', a: 'RF', x: 30, z: -2, r: 0.4, s: 14, d: 1 },
+      { m: 'headphones', a: 'LF', x: -22, z: -4, r: -0.6, s: 19, d: 1 },
+      { m: 'rubber_duck_toy', a: 'LF', x: -12, z: 12, r: 0.7, s: 9, d: 1 }
+    ],
+    ash: [
+      { m: 'popcorn', a: 'RB', x: 20, z: -10, s: 16 },
+      { m: 'can', a: 'RB', x: 34, z: -22, s: 6.6 },
+      { m: 'chips', a: 'RF', x: 20, z: 2, r: -0.5, s: 20, d: 1 },
+      { m: 'glasses3d', a: 'F', x: 22, z: 12, r: 0.3, s: 14, d: 1 },
+      { m: 'vr', a: 'LB', x: -24, z: -6, r: 0.6, s: 19, d: 1 },
+      { m: 'remote', a: 'LF', x: -14, z: 2, r: -0.4, s: 17, d: 1 },
+      { m: 'phone', a: 'LF', x: -28, z: 10, r: 0.2, s: 16, d: 1 }
+    ],
+    blackoak: [
+      { m: 'binder_notebook', a: 'L', x: -26, z: 4, r: 0.25, s: 26 },
+      { m: 'alarm_clock_01', a: 'RB', x: 24, z: -22, r: -0.4, s: 10 },
+      { m: 'Camera_01', a: 'RF', x: 18, z: 0, r: -0.6, s: 14, d: 1 },
+      { m: 'film', a: 'R', x: 16, z: -12, r: 0.3, s: 5, d: 1 },
+      { m: 'film', a: 'R', x: 22, z: -15, r: 1.4, s: 5, d: 1 },
+      { m: 'magnifying_glass_01', a: 'F', x: -8, z: 12, r: 0.9, rx: -Math.PI / 2, s: 15, d: 1 },
+      { m: 'mug', a: 'LB', x: -14, z: -14, r: 2, s: 11, d: 1 }
+    ],
+    black: [
+      { m: 'vintage_oil_lamp', a: 'LB', x: -16, z: -18, s: 12 },
+      { m: 'seadogs_compass', a: 'RF', x: 14, z: 2, r: 0.4, s: 11, d: 1 },
+      { m: 'vintage_binocular', a: 'RB', x: 20, z: -14, r: -0.6, s: 16, d: 1 },
+      { m: 'postcard_set_01', a: 'LF', x: -18, z: -6, r: 0.3, rx: -Math.PI / 2, s: 16, d: 1 },
+      { m: 'vintage_pocket_watch', a: 'RF', x: 12, z: 14, r: 0.7, rx: -Math.PI / 2, s: 5, d: 1 },
+      { m: 'books', a: 'R', x: 30, z: 6, r: -0.2, s: 24 },
+      { m: 'round_spectacles', a: 'LB', x: -32, z: -4, r: -0.4, s: 14, d: 1 }
+    ]
   };
-  var MAXSIZE = 42;
+  var propCache = {};
+  function loadProp(name, done) {
+    var e = propCache[name];
+    if (e) { if (e.obj) done(e.obj); else if (!e.failed) e.cbs.push(done); return; }
+    e = propCache[name] = { cbs: [done] };
+    var ld = new GLTFLoader(); ld.setMeshoptDecoder(MeshoptDecoder);
+    ld.load(ASSETS + 'props/' + name + '.glb', function (g) {
+      g.scene.traverse(function (o) { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+      e.obj = g.scene;
+      e.cbs.forEach(function (cb) { cb(e.obj); });
+    }, undefined, function () { e.failed = true; console.log('PROP missing', name); });
+  }
   var decorItems = {};
-  function slotPos(slot, w, h) {
-    if (KIND === 'bundle' && slot.charAt(0) === 'R') w += 52;
-    switch (slot) {
-      case 'R': return [w / 2 + 17, -h / 2 + 8];
-      case 'RB': return [w / 2 + 20, -h / 2 - 16];
-      case 'RF': return [w / 2 + 15, h / 2 - 5];
-      case 'L': return [-w / 2 - 20, -h / 2 - 20];
-      case 'LF': return [-w / 2 - 14, h / 2 - 6];
-    }
-    return [0, 0];
+  function anchorPos(it, w, h) {
+    var a = it.a || 'C', x = 0, z = 0;
+    if (a.indexOf('R') >= 0) x = w / 2 + (KIND === 'bundle' ? 30 : 0);
+    if (a.indexOf('L') >= 0) x = -w / 2;
+    if (a.indexOf('B') >= 0) z = -h / 2;
+    if (a.indexOf('F') >= 0) z = h / 2;
+    return [x + (it.x || 0), z + (it.z || 0)];
   }
   function ensureDecor(name) {
     (DECOR[name] || []).forEach(function (d, i) {
       var key = name + ':' + i;
       if (decorItems[key]) return;
       decorItems[key] = { def: d, obj: null, scene: name };
-      loadModel(d[0], function (src) {
+      loadProp(d.m, function (src) {
         var o = new THREE.Group(), inner = src.clone();
+        if (d.rx) inner.rotation.x = d.rx;
+        inner.updateMatrixWorld(true);
         var box = new THREE.Box3().setFromObject(inner), size = box.getSize(new THREE.Vector3());
-        var mx = Math.max(size.x, size.z), target = d[3] || Math.min(mx, MAXSIZE);
-        if (mx > 0) { inner.scale.multiplyScalar(target / mx); box.setFromObject(inner); }
+        var mx = Math.max(size.x, size.z);
+        var target = d.s || mx * 100;
+        if (mx > 0) inner.scale.multiplyScalar(target / mx);
+        inner.updateMatrixWorld(true);
+        box.setFromObject(inner);
         var c = box.getCenter(new THREE.Vector3());
         inner.position.set(-c.x, -box.min.y, -c.z);
         o.add(inner);
-        o.userData.draggable = true;
+        o.userData.draggable = !!d.d;
         room.add(o);
         decorItems[key].obj = o;
         layoutRoom();
-      }, true);
+      });
     });
   }
 
@@ -669,9 +731,9 @@ import { MeshoptDecoder } from 'https://esm.sh/three@0.158.0/examples/jsm/libs/m
     Object.keys(decorItems).forEach(function (k) {
       var it = decorItems[k]; if (!it.obj) return;
       it.obj.visible = it.scene === sceneName;
-      var p = slotPos(it.def[1], w, h);
-      it.obj.position.set(p[0], 0, p[1]);
-      it.obj.rotation.y = it.def[2] || 0;
+      var p = anchorPos(it.def, w, h);
+      it.obj.position.set(p[0], onPad(p[0], p[1]) ? py : 0, p[1]);
+      it.obj.rotation.y = it.def.r || 0;
     });
     [laptop, keyboard, mouse].concat(Object.keys(decorItems).map(function (k) { return decorItems[k].obj; })).forEach(function (o) {
       if (!o || !o.userData.userPos) return;
@@ -898,7 +960,7 @@ import { MeshoptDecoder } from 'https://esm.sh/three@0.158.0/examples/jsm/libs/m
     var list = [];
     if (laptop.visible) list.push(laptop);
     if (keyboard.visible) list.push(keyboard, mouse);
-    Object.keys(decorItems).forEach(function (k) { var o = decorItems[k].obj; if (o && o.visible) list.push(o); });
+    Object.keys(decorItems).forEach(function (k) { var o = decorItems[k].obj; if (o && o.visible && o.userData.draggable) list.push(o); });
     return list;
   }
   function pick(e) {
