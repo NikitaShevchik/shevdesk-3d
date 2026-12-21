@@ -6,6 +6,7 @@
 
   function parse(title) {
     var t = title.toLowerCase();
+    if (/magsafe|магсейф/.test(t) && !/dock|ipad|zero/.test(t)) return { kind: 'magsafe', w: 80, h: 40, color: 'light', wood: /клен|клён|maple/.test(t) ? 'maple' : 'walnut' };
     var bam = /bamboo|бамбук/.test(t) && !/stand|ipad|magsafe/.test(t);
     var isBamboo = bam && /набор|bundle/.test(t);
     var bambooOne = bam && !isBamboo && /подставк|coaster/.test(t) && !/коврик/.test(t);
@@ -35,7 +36,7 @@
   var ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 2 3 7v10l9 5 9-5V7z"/><path d="m3 7 9 5 9-5M12 12v10"/></svg>';
 
   function open(p, title) {
-    var q = 'embed=1&kind=' + p.kind + '&w=' + p.w + '&h=' + p.h + '&color=' + p.color + '&t=' + encodeURIComponent(title);
+    var q = 'embed=1&kind=' + p.kind + '&w=' + p.w + '&h=' + p.h + '&color=' + p.color + (p.wood ? '&wood=' + p.wood : '') + '&t=' + encodeURIComponent(title);
     var m = document.createElement('div');
     m.className = 'sd3d-modal';
     m.innerHTML = '<iframe allow="fullscreen" title="3D-просмотр"></iframe>';
@@ -86,7 +87,7 @@
       b.type = 'button';
       b.className = 'sd3d-btn';
       b.dataset.title = title;
-      b.innerHTML = ICON + '<span>Посмотреть на столе в 3D</span>';
+      b.innerHTML = ICON + '<span>' + (p.kind === 'magsafe' ? 'Посмотреть в 3D' : 'Посмотреть на столе в 3D') + '</span>';
       b.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); open(p, title); });
       var anchor = box.querySelector('.js-store-buttons-wrapper, .t-store__prod-popup__btn-wrapper, .t-store__card__btns-wrapper');
       if (anchor) anchor.parentNode.insertBefore(b, anchor.nextSibling);

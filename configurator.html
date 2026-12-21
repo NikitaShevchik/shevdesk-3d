@@ -109,6 +109,7 @@
       <button type="button" data-scene="black">Чёрное дерево</button>
       <button type="button" class="sdc__glassbtn" id="sdcGlass" hidden>Стакан</button>
       <button type="button" class="sdc__glassbtn" id="sdcFlip" hidden>Перевернуть</button>
+      <button type="button" class="sdc__glassbtn" id="sdcPhone" hidden>Телефон</button>
     </div>
     <div class="sdc__setups" id="sdcSetups">
       <button type="button" data-setup="laptop">Ноутбук</button>
@@ -228,7 +229,19 @@ import { MeshoptDecoder } from 'https://esm.sh/three@0.158.0/examples/jsm/libs/m
   var Q = new URLSearchParams(location.search);
   var EMBED = Q.get('embed') === '1';
   var KIND = Q.get('kind') || 'pad';
-  function ONLYC() { return KIND === 'coasters' || KIND === 'bamboo1'; }
+  function ONLYC() { return KIND === 'coasters' || KIND === 'bamboo1' || KIND === 'magsafe'; }
+  (function () {
+    if (KIND !== 'magsafe') return;
+    document.getElementById('sdc').classList.add('sdc--solo');
+    var pb = document.getElementById('sdcPhone');
+    pb.hidden = false;
+    pb.addEventListener('click', function () {
+      msPhoneOn = !msPhoneOn;
+      pb.classList.toggle('is-on', msPhoneOn);
+      if (msPhone) msPhone.visible = msPhoneOn;
+      build();
+    });
+  })();
   (function () {
     var gb = document.getElementById('sdcGlass');
     if (KIND !== 'bamboo' && KIND !== 'bamboo1') return;
@@ -445,6 +458,139 @@ import { MeshoptDecoder } from 'https://esm.sh/three@0.158.0/examples/jsm/libs/m
     }
     return g;
   }
+  var msPhone = null, msPhoneOn = false, msMats = null;
+  function msWoodKey() {
+    var q = (Q.get('wood') || '').toLowerCase(), t = (Q.get('t') || '').toLowerCase();
+    if (q === 'maple' || /клен|клён|maple/.test(t)) return 'maple';
+    return 'walnut';
+  }
+  function msMaterials() {
+    if (msMats) return msMats;
+    var wk = msWoodKey();
+    var wood = new THREE.MeshPhysicalMaterial({ map: msWoodTex(wk), roughness: wk === 'maple' ? 0.55 : 0.5, metalness: 0, clearcoat: 0.25, clearcoatRoughness: 0.45, envMapIntensity: 0.7 });
+    var cv = document.createElement('canvas'); cv.width = 512; cv.height = 96;
+    var cx = cv.getContext('2d');
+    cx.fillStyle = 'rgba(40,22,12,0.72)'; cx.textAlign = 'center'; cx.textBaseline = 'middle';
+    cx.font = '500 64px "Helvetica Neue", Arial, sans-serif';
+    if (cx.letterSpacing !== undefined) cx.letterSpacing = '2px';
+    cx.fillText('shevdesk', 256, 50);
+    var lt = new THREE.CanvasTexture(cv); lt.colorSpace = THREE.SRGBColorSpace; lt.anisotropy = 8;
+    msMats = {
+      wood: wood,
+      steel: new THREE.MeshStandardMaterial({ color: 0x1d1e21, roughness: 0.5, metalness: 0.35, envMapIntensity: 0.8 }),
+      leather: new THREE.MeshStandardMaterial({ color: 0x18181a, roughness: 0.78, metalness: 0, envMapIntensity: 0.6 }),
+      edge: new THREE.MeshStandardMaterial({ color: 0xb9bcc0, roughness: 0.3, metalness: 1, envMapIntensity: 1 }),
+      puck: new THREE.MeshStandardMaterial({ color: 0xe4e4e2, roughness: 0.55, metalness: 0, envMapIntensity: 0.8 }),
+      ring: new THREE.MeshStandardMaterial({ color: 0xd8dadd, roughness: 0.22, metalness: 1, envMapIntensity: 1.2 }),
+      cable: new THREE.MeshStandardMaterial({ color: 0xf4f4f2, roughness: 0.5, metalness: 0 }),
+      logo: new THREE.MeshBasicMaterial({ map: lt, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4 }),
+      glass: new THREE.MeshPhysicalMaterial({ color: 0x0b0c0e, roughness: 0.08, metalness: 0.2, clearcoat: 1, clearcoatRoughness: 0.05, envMapIntensity: 1.2 }),
+      frame: new THREE.MeshStandardMaterial({ color: 0xc9c7c2, roughness: 0.3, metalness: 1, envMapIntensity: 1.1 })
+    };
+    return msMats;
+  }
+  function msPts(w, y0, y1, rb, rt) {
+    var x = w / 2, out = [], n = 28;
+    function arc(cx, cy, r, a0, a1) { for (var i = 0; i <= n; i++) { var t = a0 + (a1 - a0) * i / n; out.push(new THREE.Vector2(cx + Math.cos(t) * r, cy + Math.sin(t) * r)); } }
+    arc(x - rb, y0 + rb, rb, -Math.PI / 2, 0);
+    arc(x - rt, y1 - rt, rt, 0, Math.PI / 2);
+    arc(-x + rt, y1 - rt, rt, Math.PI / 2, Math.PI);
+    arc(-x + rb, y0 + rb, rb, Math.PI, Math.PI * 1.5);
+    var res = [];
+    out.forEach(function (p) { var q = res[res.length - 1]; if (!q || q.distanceTo(p) > 1e-3) res.push(p); });
+    if (res[0].distanceTo(res[res.length - 1]) < 1e-3) res.pop();
+    return res;
+  }
+  function msOutline(w, y0, y1, rb, rt) { return new THREE.Shape(msPts(w, y0, y1, rb, rt)); }
+  function msHole(w, y0, y1, rb, rt) { return new THREE.Path(msPts(w, y0, y1, rb, rt).reverse()); }
+  function msWoodTex(key) {
+    var S = 1024, cv = document.createElement('canvas'); cv.width = cv.height = S;
+    var cx = cv.getContext('2d'), maple = key === 'maple';
+    var seed = 7; function rnd() { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }
+    cx.fillStyle = maple ? '#d8bf99' : '#6a4532'; cx.fillRect(0, 0, S, S);
+    function warp(y, x) { return 22 * Math.sin(y / 190 + x / 260) + 7 * Math.sin(y / 61 + x / 97) + 3 * Math.sin(y / 23 + x / 41); }
+    var i, x0, y;
+    for (i = 0; i < 26; i++) {
+      x0 = rnd() * S; var bw = 14 + rnd() * 46;
+      cx.fillStyle = maple ? 'rgba(170,130,85,' + (0.05 + rnd() * 0.1) + ')' : 'rgba(' + (rnd() < 0.5 ? '40,24,15,' : '135,95,70,') + (0.06 + rnd() * 0.14) + ')';
+      cx.beginPath();
+      for (y = 0; y <= S; y += 8) cx.lineTo(x0 + warp(y, x0), y);
+      for (y = S; y >= 0; y -= 8) cx.lineTo(x0 + bw + warp(y, x0 + bw), y);
+      cx.fill();
+    }
+    for (i = 0; i < 420; i++) {
+      x0 = rnd() * S; var dark = rnd() < 0.72;
+      cx.strokeStyle = maple ? (dark ? 'rgba(150,108,65,' : 'rgba(245,228,200,') + (0.08 + rnd() * 0.22) + ')' : (dark ? 'rgba(32,18,10,' : 'rgba(150,108,80,') + (0.08 + rnd() * 0.28) + ')';
+      cx.lineWidth = 0.6 + rnd() * (dark ? 2.2 : 1.4);
+      cx.beginPath();
+      for (y = 0; y <= S; y += 6) cx.lineTo(x0 + warp(y, x0) + Math.sin(y / (9 + rnd() * 2)) * 0.25, y);
+      cx.stroke();
+    }
+    for (i = 0; i < 2600; i++) {
+      x0 = rnd() * S; y = rnd() * S;
+      cx.fillStyle = maple ? 'rgba(140,100,60,0.18)' : 'rgba(20,10,5,0.28)';
+      cx.fillRect(x0 + warp(y, x0), y, 0.8, 2 + rnd() * 6);
+    }
+    var t = new THREE.CanvasTexture(cv);
+    t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping;
+    t.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+    return t;
+  }
+  function makeMagsafe() {
+    var M = msMaterials(), g = new THREE.Group();
+    var TILT = 0.26, OY = 1.0, OZ = 4.7, PV = 7.75;
+    var prof = [[0, 0.02], [5.0, 0.02], [5.2, 0.22], [5.2, 1.62], [4.92, 1.9], [0, 1.9]].map(function (q) { return new THREE.Vector2(q[0], q[1]); });
+    var base = new THREE.Mesh(new THREE.LatheGeometry(prof, 96), M.steel);
+    g.add(base);
+    var foot = new THREE.Mesh(new THREE.CircleGeometry(5.0, 64), M.leather);
+    foot.rotation.x = Math.PI / 2; foot.position.y = 0.021; g.add(foot);
+    var lip = new THREE.Mesh(new THREE.BoxGeometry(9.7, OY + 0.1, 0.2), M.leather);
+    lip.position.set(0, (OY + 0.1) / 2, OZ - 0.1); g.add(lip);
+    var bend = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.2, 9.7, 16, 1, false, 0, Math.PI), M.leather);
+    bend.rotation.z = Math.PI / 2; bend.position.set(0, OY, OZ - 0.2); g.add(bend);
+    var up = new THREE.Group();
+    up.position.set(0, OY, OZ); up.rotation.x = -TILT;
+    g.add(up);
+    var sh = msOutline(9.7, 0, 12.4, 0.05, 4.15);
+    sh.holes.push(msHole(5.2, 2.4, 7.3, 2.59, 0.6));
+    var sheet = new THREE.Mesh(new THREE.ExtrudeGeometry(sh, { depth: 0.2, bevelEnabled: false, curveSegments: 24 }), M.leather);
+    sheet.position.z = -0.2; up.add(sheet);
+    var B = 0.35;
+    var ws = msOutline(9.5 - 2 * B, 0.2 + B, 12.2 - B, 3.0 - B, 4.0 - B);
+    ws.holes.push(msHole(5.7 + 2 * B, 2.4 - B, 10.6 + B, 2.84 + B, 2.84 + B));
+    var wg = new THREE.ExtrudeGeometry(ws, { depth: 1.0, bevelEnabled: true, bevelThickness: B, bevelSize: B, bevelSegments: 6, curveSegments: 32 });
+    var wp = wg.attributes.position, wu = wg.attributes.uv;
+    for (var k = 0; k < wp.count; k++) wu.setXY(k, 0.3 + (wp.getX(k) + wp.getZ(k) * 1.3) / 15, 0.05 + wp.getY(k) / 15);
+    wu.needsUpdate = true;
+    var wood = new THREE.Mesh(wg, M.wood);
+    wood.position.z = B; up.add(wood);
+    var pg = new THREE.CylinderGeometry(2.8, 2.8, 0.55, 64);
+    pg.rotateX(Math.PI / 2);
+    var puck = new THREE.Mesh(pg, [M.ring, M.puck, M.ring]);
+    puck.position.set(0, PV, 0.32); up.add(puck);
+    var tor = new THREE.Mesh(new THREE.TorusGeometry(2.72, 0.07, 10, 72), M.ring);
+    tor.position.set(0, PV, 0.6); up.add(tor);
+    var logo = new THREE.Mesh(new THREE.PlaneGeometry(3.0, 0.56), M.logo);
+    logo.position.set(0, 1.35, 1.0 + 2 * B + 0.003); up.add(logo);
+    g.updateMatrixWorld(true);
+    function L(v, z) { return up.localToWorld(new THREE.Vector3(0, v, z)).sub(g.position); }
+    var pts = [L(PV - 2.75, 0.3), L(PV - 3.6, 0.25), L(3.6, 0.0), L(2.9, -0.6), new THREE.Vector3(0.4, 2.05, OZ - 3.6), new THREE.Vector3(1.2, 2.03, -1.5), new THREE.Vector3(2.0, 1.98, -4.7), new THREE.Vector3(2.3, 1.2, -5.55), new THREE.Vector3(2.5, 0.16, -6.4), new THREE.Vector3(2.9, 0.16, -10)];
+    var cable = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, false, 'catmullrom', 0.3), 120, 0.14, 10, false), M.cable);
+    g.add(cable);
+    var ph = new THREE.Group();
+    var pw = 7.15, phh = 14.7, pd = 0.8;
+    var body = new THREE.Mesh(new THREE.ExtrudeGeometry(roundedRect(pw, phh, 1.05), { depth: pd - 0.1, bevelEnabled: true, bevelThickness: 0.05, bevelSize: 0.05, bevelSegments: 3, curveSegments: 16 }), M.frame);
+    body.position.z = 0.05; ph.add(body);
+    var scr = new THREE.Mesh(new THREE.ShapeGeometry(roundedRect(pw - 0.12, phh - 0.12, 1.0), 16), M.glass);
+    scr.position.z = pd + 0.003; ph.add(scr);
+    var cam = new THREE.Mesh(new THREE.BoxGeometry(2.9, 2.9, 0.12), M.glass);
+    cam.position.set(-pw / 2 + 1.75, phh / 2 - 1.75, -0.02); ph.add(cam);
+    ph.position.set(0, PV, 1.0 + 2 * B + 0.02);
+    ph.visible = msPhoneOn; msPhone = ph;
+    up.add(ph);
+    g.traverse(function (o) { if (o.isMesh) { o.castShadow = o !== logo; o.receiveShadow = true; } });
+    return g;
+  }
   function makeCoaster(flipped) {
     var g = new THREE.Group();
     var shape = roundedRect(CS, CS, 1.1);
@@ -465,6 +611,12 @@ import { MeshoptDecoder } from 'https://esm.sh/three@0.158.0/examples/jsm/libs/m
     bamGlasses = [];
     coasters.visible = KIND !== 'pad';
     if (KIND === 'pad') return;
+    if (KIND === 'magsafe') {
+      var st = makeMagsafe();
+      st.rotation.y = 0.15;
+      coasters.add(st);
+      return;
+    }
     if (KIND === 'bamboo1') {
       var one = makeBamboo(true);
       bamOne = new THREE.Group();
@@ -990,16 +1142,17 @@ import { MeshoptDecoder } from 'https://esm.sh/three@0.158.0/examples/jsm/libs/m
 
     wOut.textContent = w + ' см';
     hOut.textContent = h + ' см';
-    dims.textContent = KIND === 'bamboo1' ? 'Ø 9,5 × 0,9 см · бамбук' : KIND === 'coasters' ? '10 × 10 × 0,4 см · 4 шт' : w + ' × ' + h + ' × 0,3 см' + (KIND === 'bundle' ? ' + 4 подставки' : KIND === 'bamboo' ? ' + 2 бамбуковые подставки' : '');
+    dims.textContent = KIND === 'magsafe' ? '10,4 × 10,4 × 13,2 см · ' + (msWoodKey() === 'maple' ? 'клён' : 'орех') + ', сталь' : KIND === 'bamboo1' ? 'Ø 9,5 × 0,9 см · бамбук' : KIND === 'coasters' ? '10 × 10 × 0,4 см · 4 шт' : w + ' × ' + h + ' × 0,3 см' + (KIND === 'bundle' ? ' + 4 подставки' : KIND === 'bamboo' ? ' + 2 бамбуковые подставки' : '');
     var p = price(w, h);
     priceEl.innerHTML = '<span>Цена:</span>' + p + ' BYN';
     buy.setAttribute('href', '#order:Shev Desk Pad Custom ' + color + ' (Ширина ' + w + ' Глубина ' + h + ')=' + p);
-    var fw = KIND === 'bamboo1' ? 14 : KIND === 'coasters' ? 26 : BUNDLE() ? w + 36 : w, fh = KIND === 'bamboo1' ? 16 : KIND === 'coasters' ? 26 : h;
+    var fw = KIND === 'magsafe' ? 15 : KIND === 'bamboo1' ? 14 : KIND === 'coasters' ? 26 : BUNDLE() ? w + 36 : w, fh = KIND === 'magsafe' ? (msPhoneOn ? 20 : 17) : KIND === 'bamboo1' ? 16 : KIND === 'coasters' ? 26 : h;
     fitTarget = sceneName === 'studio' ? fitDistance(fw, fh) : fitDistance(fw + 30, fh + 46);
     invalidate();
   }
 
   var yaw = -0.45, pitch = 0.62, tYaw = yaw, tPitch = pitch;
+  if (KIND === 'magsafe') { yaw = tYaw = -0.5; pitch = tPitch = 0.36; }
   var dist = 200, fitTarget = 200, zoom = 1, tZoom = 1;
 
   function fitDistance(w, h) {
@@ -1024,7 +1177,7 @@ import { MeshoptDecoder } from 'https://esm.sh/three@0.158.0/examples/jsm/libs/m
     var d = dist * zoom;
     var tz = sceneName === 'studio' ? 0 : -14;
     camera.position.set(Math.sin(yaw) * Math.cos(pitch) * d, Math.sin(pitch) * d, tz + Math.cos(yaw) * Math.cos(pitch) * d);
-    camera.lookAt(0, KIND === 'bamboo1' && sceneName === 'studio' ? 3 : 0, tz);
+    camera.lookAt(0, sceneName !== 'studio' ? 0 : KIND === 'magsafe' ? (msPhoneOn ? 8 : 6.2) : KIND === 'bamboo1' ? 3 : 0, tz);
     if (scene.fog) { scene.fog.near = d * 1.25; scene.fog.far = d * 2.6; }
   }
 
