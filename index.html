@@ -224,6 +224,7 @@ import { MeshoptDecoder } from 'https://esm.sh/three@0.158.0/examples/jsm/libs/m
   var Q = new URLSearchParams(location.search);
   var EMBED = Q.get('embed') === '1';
   var KIND = Q.get('kind') || 'pad';
+  function BUNDLE() { return KIND === 'bundle' || KIND === 'bamboo'; }
   var CMAP = { dark: 'Антрацит', light: 'Мрамор', pink: 'Розовый', white: 'Белый' };
   if (/^https:\/\//.test(Q.get('tex') || '')) {
     COLORS['custom'] = { tex: Q.get('tex'), base: 0x888888, side: 0x555555, tag: Q.get('tag') || 'none' };
@@ -358,6 +359,58 @@ import { MeshoptDecoder } from 'https://esm.sh/three@0.158.0/examples/jsm/libs/m
   var coasters = new THREE.Group();
   scene.add(coasters);
   var CS = 10, CT = 0.2;
+  var BR = 4.75, BH = 0.9, BRI = 4.2, BD = 0.25, BB = 0.08;
+  var bamLoader = new THREE.TextureLoader();
+  function bamTex(n, rep) {
+    var t = bamLoader.load(ASSETS + 'assets/bamboo/' + n, function () { invalidate(); });
+    t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = renderer.capabilities.getMaxAnisotropy();
+    if (rep) { t.wrapS = THREE.RepeatWrapping; t.repeat.set(rep[0], rep[1]); }
+    return t;
+  }
+  var bamMats = null;
+  function bamboo() {
+    if (bamMats) return bamMats;
+    function m(map, r) { return new THREE.MeshStandardMaterial({ map: map, roughness: r, metalness: 0, envMapIntensity: 0.6 }); }
+    bamMats = { top: m(bamTex('top.webp'), 0.55), bot: m(bamTex('bottom.webp'), 0.6), side: m(bamTex('side.webp', [7, 1]), 0.75), wall: m(bamTex('side.webp', [6, 0.3]), 0.7) };
+    bamMats.wall.side = THREE.BackSide;
+    bamMats.glass = new THREE.MeshPhysicalMaterial({ color: 0xf4f8fa, metalness: 0, roughness: 0.02, transparent: true, opacity: 0.16, envMapIntensity: 2.4, clearcoat: 1, clearcoatRoughness: 0, ior: 1.5, depthWrite: false, side: THREE.DoubleSide });
+    return bamMats;
+  }
+  function planar(geo, flip) {
+    var p = geo.attributes.position, uv = geo.attributes.uv;
+    for (var i = 0; i < p.count; i++) uv.setXY(i, 0.5 + (flip ? -1 : 1) * p.getX(i) / (2 * BR), 0.5 + p.getY(i) / (2 * BR));
+    uv.needsUpdate = true;
+    return geo;
+  }
+  function makeBamboo(withGlass) {
+    var M = bamboo(), g = new THREE.Group(), seg = 72;
+    var side = new THREE.Mesh(new THREE.CylinderGeometry(BR, BR, BH - 2 * BB, seg, 1, true), M.side);
+    side.position.y = BH / 2; g.add(side);
+    var a = [], b = [];
+    for (var i = 0; i <= 5; i++) {
+      var t = (i / 5) * Math.PI / 2;
+      a.push(new THREE.Vector2(BR - BB + Math.sin(t) * BB, BH - BB + Math.cos(t) * BB));
+      b.push(new THREE.Vector2(BR - BB + Math.cos(t) * BB, BB - Math.sin(t) * BB));
+    }
+    g.add(new THREE.Mesh(new THREE.LatheGeometry(a.reverse(), seg), M.side));
+    g.add(new THREE.Mesh(new THREE.LatheGeometry(b.reverse(), seg), M.side));
+    var rim = new THREE.Mesh(planar(new THREE.RingGeometry(BRI, BR - BB, seg, 1)), M.top);
+    rim.rotation.x = -Math.PI / 2; rim.position.y = BH; g.add(rim);
+    var wall = new THREE.Mesh(new THREE.CylinderGeometry(BRI, BRI, BD, seg, 1, true), M.wall);
+    wall.position.y = BH - BD / 2; g.add(wall);
+    var fl = new THREE.Mesh(planar(new THREE.CircleGeometry(BRI, seg)), M.top);
+    fl.rotation.x = -Math.PI / 2; fl.position.y = BH - BD; g.add(fl);
+    var bot = new THREE.Mesh(planar(new THREE.CircleGeometry(BR - BB, seg)), M.bot);
+    bot.rotation.x = Math.PI / 2; bot.position.y = 0.001; g.add(bot);
+    g.traverse(function (o) { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+    if (withGlass) {
+      var pts = [[0,0],[2.55,0],[2.8,0.15],[3.1,1.8],[3.28,4],[3.22,7],[3.05,10],[3.0,11],[2.86,11.02],[2.9,10],[3.07,7],[3.12,4],[2.95,2],[2.55,0.85],[0,0.75]].map(function (q) { return new THREE.Vector2(q[0], q[1]); });
+      var gl = new THREE.Mesh(new THREE.LatheGeometry(pts, 72), M.glass);
+      gl.position.y = BH - BD + 0.002; gl.renderOrder = 2;
+      g.add(gl);
+    }
+    return g;
+  }
   function makeCoaster(flipped) {
     var g = new THREE.Group();
     var shape = roundedRect(CS, CS, 1.1);
@@ -377,6 +430,14 @@ import { MeshoptDecoder } from 'https://esm.sh/three@0.158.0/examples/jsm/libs/m
     while (coasters.children.length) coasters.remove(coasters.children[0]);
     coasters.visible = KIND !== 'pad';
     if (KIND === 'pad') return;
+    if (KIND === 'bamboo') {
+      [[0, -5.3, true, 0.3], [0.8, 5.6, false, -0.5]].forEach(function (q) {
+        var c = makeBamboo(q[2]);
+        c.position.set(q[0], 0, q[1]); c.rotation.y = q[3];
+        coasters.add(c);
+      });
+      return;
+    }
     var gap = 1.2;
     [[-1, -1, 0], [1, -1, 1], [-1, 1, 0], [1, 1, 0]].forEach(function (q, i) {
       var c = makeCoaster(!!q[2]);
@@ -643,7 +704,7 @@ import { MeshoptDecoder } from 'https://esm.sh/three@0.158.0/examples/jsm/libs/m
   var decorItems = {};
   function anchorPos(it, w, h) {
     var a = it.a || 'C', x = 0, z = 0;
-    if (a.indexOf('R') >= 0) x = w / 2 + (KIND === 'bundle' ? 30 : 0);
+    if (a.indexOf('R') >= 0) x = w / 2 + (BUNDLE() ? 30 : 0);
     if (a.indexOf('L') >= 0) x = -w / 2;
     if (a.indexOf('B') >= 0) z = -h / 2;
     if (a.indexOf('F') >= 0) z = h / 2;
@@ -682,9 +743,9 @@ import { MeshoptDecoder } from 'https://esm.sh/three@0.158.0/examples/jsm/libs/m
     if (sceneName === 'studio') return;
     var w = +wIn.value, h = +hIn.value, cfg = SCENES[sceneName];
     var aw = EMBED ? w : Math.max(w, +wIn.max), ah = EMBED ? h : Math.max(h, +hIn.max);
-    var DW = Math.max(aw + (KIND === 'bundle' ? 200 : 150), 180), DD = Math.max(ah + 140, 160);
+    var DW = Math.max(aw + (BUNDLE() ? 200 : 150), 180), DD = Math.max(ah + 140, 160);
     desk.scale.set(DW, 1, DD);
-    desk.position.set(KIND === 'bundle' ? 26 : 0, 0, -14);
+    desk.position.set(BUNDLE() ? 26 : 0, 0, -14);
     var m = deskMat(cfg);
     if (m.alphaMap !== deskAlpha) { m.alphaMap = deskAlpha; m.transparent = true; m.depthWrite = false; m.needsUpdate = true; }
     ['map', 'normalMap', 'roughnessMap'].forEach(function (k) { if (m[k]) m[k].repeat.set(DW / 90, DD / 90); });
@@ -844,6 +905,7 @@ import { MeshoptDecoder } from 'https://esm.sh/three@0.158.0/examples/jsm/libs/m
     pivot.visible = KIND !== 'coasters';
     buildCoasters();
     if (KIND === 'bundle') coasters.position.set(w / 2 + 16, 0, -h / 2 + 11);
+    else if (KIND === 'bamboo') coasters.position.set(w / 2 + 12, 0, -h / 2 + 10);
     else coasters.position.set(0, 0, 0);
 
     var cover = Math.max(w, h);
@@ -884,11 +946,11 @@ import { MeshoptDecoder } from 'https://esm.sh/three@0.158.0/examples/jsm/libs/m
 
     wOut.textContent = w + ' см';
     hOut.textContent = h + ' см';
-    dims.textContent = KIND === 'coasters' ? '10 × 10 × 0,4 см · 4 шт' : w + ' × ' + h + ' × 0,3 см' + (KIND === 'bundle' ? ' + 4 подставки' : '');
+    dims.textContent = KIND === 'coasters' ? '10 × 10 × 0,4 см · 4 шт' : w + ' × ' + h + ' × 0,3 см' + (KIND === 'bundle' ? ' + 4 подставки' : KIND === 'bamboo' ? ' + 2 бамбуковые подставки' : '');
     var p = price(w, h);
     priceEl.innerHTML = '<span>Цена:</span>' + p + ' BYN';
     buy.setAttribute('href', '#order:Shev Desk Pad Custom ' + color + ' (Ширина ' + w + ' Глубина ' + h + ')=' + p);
-    var fw = KIND === 'coasters' ? 26 : KIND === 'bundle' ? w + 36 : w, fh = KIND === 'coasters' ? 26 : h;
+    var fw = KIND === 'coasters' ? 26 : BUNDLE() ? w + 36 : w, fh = KIND === 'coasters' ? 26 : h;
     fitTarget = sceneName === 'studio' ? fitDistance(fw, fh) : fitDistance(fw + 30, fh + 46);
     invalidate();
   }

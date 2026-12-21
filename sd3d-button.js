@@ -6,9 +6,10 @@
 
   function parse(title) {
     var t = title.toLowerCase();
-    if (/zero|bamboo|бамбук|stand|dock|shelf|magsafe|wrist/.test(t)) return null;
+    var isBamboo = /bamboo|бамбук/.test(t) && /набор|bundle/.test(t) && !/stand|ipad|magsafe/.test(t);
+    if (!isBamboo && /zero|bamboo|бамбук|stand|dock|shelf|magsafe|wrist/.test(t)) return null;
     var hasPad = /коврик|pad/.test(t), hasCoaster = /подставк|coaster/.test(t);
-    var kind = hasPad && hasCoaster ? 'bundle' : hasPad ? 'pad' : hasCoaster ? 'coasters' : null;
+    var kind = isBamboo ? 'bamboo' : hasPad && hasCoaster ? 'bundle' : hasPad ? 'pad' : hasCoaster ? 'coasters' : null;
     if (!kind) return null;
     var m = title.match(/(\d{2,3})\s*[×xх*]\s*(\d{2,3})/i);
     var color = /розов/.test(t) ? 'pink' : /белоснеж|белый/.test(t) ? 'white' : /светл|мрамор/.test(t) ? 'light' : 'dark';
