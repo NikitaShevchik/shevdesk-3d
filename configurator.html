@@ -108,6 +108,7 @@
       <button type="button" data-scene="blackoak">Чёрный дуб</button>
       <button type="button" data-scene="black">Чёрное дерево</button>
       <button type="button" class="sdc__glassbtn" id="sdcGlass" hidden>Стакан</button>
+      <button type="button" class="sdc__glassbtn" id="sdcFlip" hidden>Перевернуть</button>
     </div>
     <div class="sdc__setups" id="sdcSetups">
       <button type="button" data-setup="laptop">Ноутбук</button>
@@ -236,10 +237,26 @@ import { MeshoptDecoder } from 'https://esm.sh/three@0.158.0/examples/jsm/libs/m
     gb.addEventListener('click', function () {
       glassOn = !glassOn;
       gb.classList.toggle('is-on', glassOn);
-      bamGlasses.forEach(function (m) { m.visible = glassOn; });
+      bamGlasses.forEach(function (m) { m.visible = glassOn && !bamFlipped; });
+      invalidate();
+    });
+    if (KIND !== 'bamboo1') return;
+    var fb = document.getElementById('sdcFlip');
+    fb.hidden = false;
+    fb.addEventListener('click', function () {
+      bamFlipped = !bamFlipped;
+      fb.classList.toggle('is-on', bamFlipped);
+      applyFlip();
       invalidate();
     });
   })();
+  function applyFlip() {
+    if (!bamOne) return;
+    var c = bamOne.children[0];
+    c.rotation.x = bamFlipped ? Math.PI : 0;
+    c.position.y = bamFlipped ? BH : 0;
+    bamGlasses.forEach(function (m) { m.visible = glassOn && !bamFlipped; });
+  }
   function BUNDLE() { return KIND === 'bundle' || KIND === 'bamboo'; }
   var CMAP = { dark: 'Антрацит', light: 'Мрамор', pink: 'Розовый', white: 'Белый' };
   if (/^https:\/\//.test(Q.get('tex') || '')) {
@@ -383,7 +400,7 @@ import { MeshoptDecoder } from 'https://esm.sh/three@0.158.0/examples/jsm/libs/m
     if (rep) { t.wrapS = THREE.RepeatWrapping; t.repeat.set(rep[0], rep[1]); }
     return t;
   }
-  var bamMats = null, bamGlasses = [], glassOn = false;
+  var bamMats = null, bamGlasses = [], glassOn = false, bamOne = null, bamFlipped = false;
   function bamboo() {
     if (bamMats) return bamMats;
     function m(map, r) { return new THREE.MeshStandardMaterial({ map: map, roughness: r, metalness: 0, envMapIntensity: 0.6 }); }
@@ -450,8 +467,11 @@ import { MeshoptDecoder } from 'https://esm.sh/three@0.158.0/examples/jsm/libs/m
     if (KIND === 'pad') return;
     if (KIND === 'bamboo1') {
       var one = makeBamboo(true);
-      one.rotation.y = 0.3;
-      coasters.add(one);
+      bamOne = new THREE.Group();
+      bamOne.add(one);
+      bamOne.rotation.y = 0.3;
+      applyFlip();
+      coasters.add(bamOne);
       return;
     }
     if (KIND === 'bamboo') {
