@@ -224,6 +224,7 @@ import { MeshoptDecoder } from 'https://esm.sh/three@0.158.0/examples/jsm/libs/m
   var Q = new URLSearchParams(location.search);
   var EMBED = Q.get('embed') === '1';
   var KIND = Q.get('kind') || 'pad';
+  function ONLYC() { return KIND === 'coasters' || KIND === 'bamboo1'; }
   function BUNDLE() { return KIND === 'bundle' || KIND === 'bamboo'; }
   var CMAP = { dark: 'Антрацит', light: 'Мрамор', pink: 'Розовый', white: 'Белый' };
   if (/^https:\/\//.test(Q.get('tex') || '')) {
@@ -430,6 +431,12 @@ import { MeshoptDecoder } from 'https://esm.sh/three@0.158.0/examples/jsm/libs/m
     while (coasters.children.length) coasters.remove(coasters.children[0]);
     coasters.visible = KIND !== 'pad';
     if (KIND === 'pad') return;
+    if (KIND === 'bamboo1') {
+      var one = makeBamboo(true);
+      one.rotation.y = 0.3;
+      coasters.add(one);
+      return;
+    }
     if (KIND === 'bamboo') {
       [[0, -5.3, true, 0.3], [0.8, 5.6, false, -0.5]].forEach(function (q) {
         var c = makeBamboo(q[2]);
@@ -754,9 +761,9 @@ import { MeshoptDecoder } from 'https://esm.sh/three@0.158.0/examples/jsm/libs/m
 
     var LD = laptop.userData.depth, py = onPadY();
     var showLaptop = setup !== 'kbm', showKb = setup !== 'laptop';
-    if (KIND === 'coasters') { showLaptop = true; showKb = false; w = 30; h = 26; }
+    if (ONLYC()) { showLaptop = true; showKb = false; w = 30; h = 26; }
     laptop.visible = showLaptop; keyboard.visible = showKb; mouse.visible = showKb;
-    if (setup === 'laptop' && KIND !== 'coasters') {
+    if (setup === 'laptop' && !ONLYC()) {
       var fits = w >= 40 && h >= 28;
       laptop.position.set(0, fits ? py : 0, fits ? 0 : -h / 2 - 7 - LD / 2);
     } else {
@@ -788,7 +795,7 @@ import { MeshoptDecoder } from 'https://esm.sh/three@0.158.0/examples/jsm/libs/m
   var deskBounds = [100, 100, 0];
   function onPad(x, z) {
     var w = +wIn.value, h = +hIn.value;
-    return KIND !== 'coasters' && Math.abs(x) < w / 2 - 1 && Math.abs(z) < h / 2 - 1;
+    return !ONLYC() && Math.abs(x) < w / 2 - 1 && Math.abs(z) < h / 2 - 1;
   }
   function resetUserPos() {
     [laptop, keyboard, mouse].concat(Object.keys(decorItems).map(function (k) { return decorItems[k].obj; })).forEach(function (o) { if (o) delete o.userData.userPos; });
@@ -831,7 +838,7 @@ import { MeshoptDecoder } from 'https://esm.sh/three@0.158.0/examples/jsm/libs/m
       root.querySelectorAll('[data-scene]').forEach(function (x) { x.classList.toggle('is-on', x === b); });
       sceneName = b.dataset.scene;
       resetUserPos();
-      document.getElementById('sdcSetups').classList.toggle('is-shown', sceneName !== 'studio' && KIND !== 'coasters');
+      document.getElementById('sdcSetups').classList.toggle('is-shown', sceneName !== 'studio' && !ONLYC());
       var cfg = SCENES[sceneName];
       if (cfg.wood) {
         var m = deskMat(cfg), want = sceneName;
@@ -902,7 +909,7 @@ import { MeshoptDecoder } from 'https://esm.sh/three@0.158.0/examples/jsm/libs/m
     pad = new THREE.Mesh(geo, [topMat, sideMat]);
     pad.castShadow = true;
     pivot.add(pad);
-    pivot.visible = KIND !== 'coasters';
+    pivot.visible = !ONLYC();
     buildCoasters();
     if (KIND === 'bundle') coasters.position.set(w / 2 + 16, 0, -h / 2 + 11);
     else if (KIND === 'bamboo') coasters.position.set(w / 2 + 12, 0, -h / 2 + 10);
@@ -946,11 +953,11 @@ import { MeshoptDecoder } from 'https://esm.sh/three@0.158.0/examples/jsm/libs/m
 
     wOut.textContent = w + ' см';
     hOut.textContent = h + ' см';
-    dims.textContent = KIND === 'coasters' ? '10 × 10 × 0,4 см · 4 шт' : w + ' × ' + h + ' × 0,3 см' + (KIND === 'bundle' ? ' + 4 подставки' : KIND === 'bamboo' ? ' + 2 бамбуковые подставки' : '');
+    dims.textContent = KIND === 'bamboo1' ? 'Ø 9,5 × 0,9 см · бамбук' : KIND === 'coasters' ? '10 × 10 × 0,4 см · 4 шт' : w + ' × ' + h + ' × 0,3 см' + (KIND === 'bundle' ? ' + 4 подставки' : KIND === 'bamboo' ? ' + 2 бамбуковые подставки' : '');
     var p = price(w, h);
     priceEl.innerHTML = '<span>Цена:</span>' + p + ' BYN';
     buy.setAttribute('href', '#order:Shev Desk Pad Custom ' + color + ' (Ширина ' + w + ' Глубина ' + h + ')=' + p);
-    var fw = KIND === 'coasters' ? 26 : BUNDLE() ? w + 36 : w, fh = KIND === 'coasters' ? 26 : h;
+    var fw = KIND === 'bamboo1' ? 14 : KIND === 'coasters' ? 26 : BUNDLE() ? w + 36 : w, fh = KIND === 'bamboo1' ? 16 : KIND === 'coasters' ? 26 : h;
     fitTarget = sceneName === 'studio' ? fitDistance(fw, fh) : fitDistance(fw + 30, fh + 46);
     invalidate();
   }
@@ -980,7 +987,7 @@ import { MeshoptDecoder } from 'https://esm.sh/three@0.158.0/examples/jsm/libs/m
     var d = dist * zoom;
     var tz = sceneName === 'studio' ? 0 : -14;
     camera.position.set(Math.sin(yaw) * Math.cos(pitch) * d, Math.sin(pitch) * d, tz + Math.cos(yaw) * Math.cos(pitch) * d);
-    camera.lookAt(0, 0, tz);
+    camera.lookAt(0, KIND === 'bamboo1' && sceneName === 'studio' ? 3 : 0, tz);
     if (scene.fog) { scene.fog.near = d * 1.25; scene.fog.far = d * 2.6; }
   }
 

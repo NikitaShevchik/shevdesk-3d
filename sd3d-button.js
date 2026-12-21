@@ -6,7 +6,10 @@
 
   function parse(title) {
     var t = title.toLowerCase();
-    var isBamboo = /bamboo|бамбук/.test(t) && /набор|bundle/.test(t) && !/stand|ipad|magsafe/.test(t);
+    var bam = /bamboo|бамбук/.test(t) && !/stand|ipad|magsafe/.test(t);
+    var isBamboo = bam && /набор|bundle/.test(t);
+    var bambooOne = bam && !isBamboo && /подставк|coaster/.test(t) && !/коврик/.test(t);
+    if (bambooOne) return { kind: 'bamboo1', w: 80, h: 40, color: 'light' };
     if (!isBamboo && /zero|bamboo|бамбук|stand|dock|shelf|magsafe|wrist/.test(t)) return null;
     var hasPad = /коврик|pad/.test(t), hasCoaster = /подставк|coaster/.test(t);
     var kind = isBamboo ? 'bamboo' : hasPad && hasCoaster ? 'bundle' : hasPad ? 'pad' : hasCoaster ? 'coasters' : null;
