@@ -7,6 +7,7 @@
   function parse(title) {
     var t = title.toLowerCase();
     if (/magsafe|магсейф/.test(t) && !/dock|ipad|zero/.test(t)) return { kind: 'magsafe', w: 80, h: 40, color: 'light', wood: /клен|клён|maple/.test(t) ? 'maple' : 'walnut' };
+    if (/shelf|полк/.test(t) && !/stand|dock|magsafe/.test(t)) return { kind: 'shelf', w: 110, h: 23, color: 'light' };
     var bam = /bamboo|бамбук/.test(t) && !/stand|ipad|magsafe/.test(t);
     var isBamboo = bam && /набор|bundle/.test(t);
     var bambooOne = bam && !isBamboo && /подставк|coaster/.test(t) && !/коврик/.test(t);
