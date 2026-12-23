@@ -6,7 +6,15 @@
 
   function parse(title) {
     var t = title.toLowerCase();
-    if (/magsafe|магсейф/.test(t) && !/dock|ipad|zero/.test(t)) return { kind: 'magsafe', w: 80, h: 40, color: 'light', wood: /клен|клён|maple/.test(t) ? 'maple' : 'walnut' };
+    function solo(kind, wood) { return { kind: kind, w: 80, h: 40, color: 'light', wood: wood }; }
+    if (/zero/.test(t)) return null;
+    if (/wrist/.test(t)) return solo('wrist');
+    if (/shelf/.test(t)) return solo('shelf');
+    if (/dock/.test(t)) return solo(/black|чёрн|черн/.test(t) ? 'dockblack' : 'dock');
+    if (/ipad/.test(t)) return solo('ipadstand', /bamboo|бамбук/.test(t) ? 'bamboo' : 'walnut');
+    if (/laptop/.test(t)) return solo('laptopstand', /клен|клён|maple/.test(t) ? 'maple' : 'walnut');
+    if (/monitor/.test(t)) return solo('monitorstand');
+    if (/magsafe|магсейф/.test(t)) return solo('magsafe', /клен|клён|maple/.test(t) ? 'maple' : 'walnut');
     var bam = /bamboo|бамбук/.test(t) && !/stand|ipad|magsafe/.test(t);
     var isBamboo = bam && /набор|bundle/.test(t);
     var bambooOne = bam && !isBamboo && /подставк|coaster/.test(t) && !/коврик/.test(t);
@@ -87,7 +95,7 @@
       b.type = 'button';
       b.className = 'sd3d-btn';
       b.dataset.title = title;
-      b.innerHTML = ICON + '<span>' + (p.kind === 'magsafe' ? 'Посмотреть в 3D' : 'Посмотреть на столе в 3D') + '</span>';
+      b.innerHTML = ICON + '<span>Посмотреть на столе в 3D</span>';
       b.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); open(p, title); });
       var anchor = box.querySelector('.js-store-buttons-wrapper, .t-store__prod-popup__btn-wrapper, .t-store__card__btns-wrapper');
       if (anchor) anchor.parentNode.insertBefore(b, anchor.nextSibling);
