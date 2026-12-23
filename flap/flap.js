@@ -6,11 +6,11 @@ var HERO={santa:['Дед Мороз',118],bird:['Снегирь',112],mat:['Ко
 function FlapSim(seed){
   let a=seed>>>0;const R=()=>{a=(a+0x6D2B79F5)|0;let t=Math.imul(a^(a>>>15),1|a);t=(t+Math.imul(t^(t>>>7),61|t))^t;return((t^(t>>>14))>>>0)/4294967296};
   const c=(k,m)=>k<m?k:m,DT=1/60,s={t:0,y:430,v:0,x:0,score:0,passed:0,dead:false,pipes:[],coins:[],ev:0};let nx=760,n=0,pg=470;
-  const add=()=>{const gap=330-c(n,40)*1.8,lo=gap/2+95,hi=930-gap/2-70,md=n<4?150:n<15?230:290;let g=lo+R()*(hi-lo);const dn=n>29?160:md<200?md:200;if(g>pg+dn)g=pg+dn;if(g<pg-md)g=pg-md;const mv=n>=16&&n%2===0?24+c(n-16,20)*1.7:0,g0=g<lo+mv?lo+mv:g>hi-mv?hi-mv:g;const sp=430+c(n,40)*4+(n>29?c(n-29,45)*8:0);
+  const add=()=>{const gap=330-c(n,40)*1.8,lo=gap/2+95,hi=930-gap/2-70,md=n<4?150:n<15?230:290;let g=lo+R()*(hi-lo);const dn=n>29?160:md<200?md:200;if(g>pg+dn)g=pg+dn;if(g<pg-md)g=pg-md;const mv=n>=16&&n%2===0?24+c(n-16,20)*1.7:0,g0=g<lo+mv?lo+mv:g>hi-mv?hi-mv:g;const sp=430+c(n,40)*4+(n>29?c(n-29,45)*4:0);
     if(n>0&&R()<.72){const f=.5,cy=pg+(g0-pg)*f+(R()-.5)*150;s.coins.push({x:nx-sp*.5,y:cy<120?120:cy>830?830:cy,got:0})}
     s.pipes.push({x:nx,g:g0,gap,mv,ph:R(),n,ok:0});pg=g0;nx+=sp;n++};
   for(let i=0;i<6;i++)add();
-  s.speed=()=>285+c(s.passed,29)*6+(s.passed>29?c(s.passed-29,45)*7:0);
+  s.speed=()=>285+c(s.passed,29)*6+(s.passed>29?c(s.passed-29,45)*3:0);
   s.gy=p=>{if(!p.mv)return p.g;let u=p.ph+s.t/150;u-=Math.floor(u);return p.g+p.mv*(u<.5?4*u-1:3-4*u)};
   s.step=flap=>{if(s.dead)return s;s.ev=0;if(flap){s.v=-690;s.ev|=1}s.v+=2350*DT;if(s.v>980)s.v=980;s.y+=s.v*DT;if(s.y<20){s.y=20;if(s.v<0)s.v=0}s.x+=s.speed()*DT;s.t++;
     for(const p of s.pipes){const d=p.x-s.x;if(d>-108&&d<108){const g=s.gy(p),q=(d<0?-d:d)-78,r=33,top=g-p.gap/2,bot=g+p.gap/2;let dy=-1;if(s.y-r<top)dy=s.y<top?0:s.y-top;if(s.y+r>bot)dy=s.y>bot?0:bot-s.y;if(dy>=0){const e=q>0?q:0;if(e*e+dy*dy<r*r)s.dead=true}}
@@ -62,7 +62,7 @@ function loop(t){raf=requestAnimationFrame(loop);var d=Math.min(.1,(t-last)/1000
  draw(mode==='play'?acc*60:1,t)}
 function ev(e){if(e&1){anim=16;snd(340,.12,'sine',.07,620)}
  if(e&4){pops.push({s:'+10',y:S.y-40,t:0});snd(880,.1,'triangle',.09);setTimeout(function(){snd(1320,.16,'triangle',.08)},70)}
- if(e&6){$('.sf-sc').firstChild.nodeValue=S.score;if(!claimed&&S.score>=GOAL){claimed=true;claim()}else if(!half&&S.score>=500){half=true;toast('Уже 500! Держись, ускоряемся');snd(660,.2,'triangle',.08,990)}}
+ if(e&6){$('.sf-sc').firstChild.nodeValue=S.score;if(!claimed&&S.score>=GOAL){claimed=true;claim()}else if(!half&&S.score>=500){half=true;toast('Уже 500! Осталось чуть-чуть');snd(660,.2,'triangle',.08,990)}}
  if(e&8)die()}
 function claim(){toast('750! Промокод твой. Лети за рекордом!');[660,880,1100,1320].forEach(function(f,i){setTimeout(function(){snd(f,.25,'triangle',.09)},i*110)});var l=flaps.slice(),k=S.t,r=run;ses.then(function(q){if(!q)return;return api3({a:'claim',token:q.token,flaps:l,ticks:k},5).then(function(j){if(j.code)won(j.code)})}).catch(function(){})}
 function won(c){code=c;LS.set('code',c)}
@@ -77,7 +77,7 @@ function board(el,j){if(!el)return;if(!j){el.innerHTML='<li><span>Таблица
 function codeBox(){return code?'<div class="sf-code">Твоя скидка 20%<b>'+esc(code)+'</b><button type="button" data-a="copy">Скопировать</button><small>Введи в корзине в поле «Промокод». Действует до 24 января</small></div>':''}
 function panel(h){var p=$('.sf-p');p.innerHTML='<div class="sf-c">'+h+'</div>';p.hidden=false;p.scrollTop=0}
 function menu(){mode='menu';S=null;rot=0;run++;$('.sf-sc').style.visibility='hidden';$('.sf-tip').hidden=true;
- panel('<h3>Долети до скидки 20%</h3><p>Набери 750 очков и получи промокод. После 500 станет быстрее, мы предупредили!</p>'+codeBox()+'<div class="sf-h">'+Object.keys(HERO).map(function(k){return'<button type="button" data-h="'+k+'"'+(k===hero?' class="on"':'')+'><span class="sf-i" style="background-image:url('+IMG['h_'+k]+')"></span>'+HERO[k][0]+'</button>'}).join('')+'</div><input class="sf-n" maxlength="14" placeholder="Твой ник для таблицы" autocomplete="off" autocapitalize="off" spellcheck="false" value="'+esc(nick)+'"><button type="button" class="sf-go" data-a="go">Полетели!</button><h3 style="font-size:18px">Таблица лидеров</h3><ol class="sf-t"><li><span>Загружаем…</span></li></ol>');
+ panel('<h3>Долети до скидки 20%</h3><p>Набери 750 очков и получи промокод. Непросто, но скидка того стоит!</p>'+codeBox()+'<div class="sf-h">'+Object.keys(HERO).map(function(k){return'<button type="button" data-h="'+k+'"'+(k===hero?' class="on"':'')+'><span class="sf-i" style="background-image:url('+IMG['h_'+k]+')"></span>'+HERO[k][0]+'</button>'}).join('')+'</div><input class="sf-n" maxlength="14" placeholder="Твой ник для таблицы" autocomplete="off" autocapitalize="off" spellcheck="false" value="'+esc(nick)+'"><button type="button" class="sf-go" data-a="go">Полетели!</button><h3 style="font-size:18px">Таблица лидеров</h3><ol class="sf-t"><li><span>Загружаем…</span></li></ol>');
  var r=run;api({a:'top'}).catch(function(){return null}).then(function(j){if(run===r)board($('.sf-t'),j)});if(!ses)session()}
 function over(score,b,p){var left=GOAL-score,r=run;$('.sf-sc').style.visibility='hidden';
  var ui=function(){panel((score>=GOAL?'<h3>Есть! Долетели!</h3>':'<h3>'+(left<=100?'Почти! Совсем чуть-чуть':score<50?'Разминка не считается':'Хороший полёт')+'</h3>')+'<div class="sf-big">'+score+'</div><p>'+(score>=GOAL&&!code?'Получаем промокод…':score>=GOAL?'Твой рекорд: '+b:'До скидки не хватило '+left+'. Твой рекорд: '+b)+'</p>'+codeBox()+'<button type="button" class="sf-go" data-a="go">Ещё раз</button><ol class="sf-t"><li><span>Загружаем таблицу…</span></li></ol><button type="button" class="sf-l" data-a="menu">Сменить героя</button><button type="button" class="sf-l" data-a="close">'+(code?'К покупкам':'Вернуться в магазин')+'</button>')},had=!!code;
