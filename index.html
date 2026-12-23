@@ -581,12 +581,12 @@ import { MeshoptDecoder } from 'https://esm.sh/three@0.158.0/examples/jsm/libs/m
     var S = 1024, cv = document.createElement('canvas'); cv.width = cv.height = S;
     var cx = cv.getContext('2d'), maple = key === 'maple';
     var seed = 7; function rnd() { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }
-    cx.fillStyle = maple ? '#d8bf99' : '#6a4532'; cx.fillRect(0, 0, S, S);
+    cx.fillStyle = maple ? '#e8c9a0' : '#6a4532'; cx.fillRect(0, 0, S, S);
     function warp(y, x) { return 22 * Math.sin(y / 190 + x / 260) + 7 * Math.sin(y / 61 + x / 97) + 3 * Math.sin(y / 23 + x / 41); }
     var i, x0, y;
     for (i = 0; i < 26; i++) {
       x0 = rnd() * S; var bw = 14 + rnd() * 46;
-      cx.fillStyle = maple ? 'rgba(170,130,85,' + (0.05 + rnd() * 0.1) + ')' : 'rgba(' + (rnd() < 0.5 ? '40,24,15,' : '135,95,70,') + (0.06 + rnd() * 0.14) + ')';
+      cx.fillStyle = maple ? 'rgba(196,146,92,' + (0.03 + rnd() * 0.07) + ')' : 'rgba(' + (rnd() < 0.5 ? '40,24,15,' : '135,95,70,') + (0.06 + rnd() * 0.14) + ')';
       cx.beginPath();
       for (y = 0; y <= S; y += 8) cx.lineTo(x0 + warp(y, x0), y);
       for (y = S; y >= 0; y -= 8) cx.lineTo(x0 + bw + warp(y, x0 + bw), y);
@@ -594,7 +594,7 @@ import { MeshoptDecoder } from 'https://esm.sh/three@0.158.0/examples/jsm/libs/m
     }
     for (i = 0; i < 420; i++) {
       x0 = rnd() * S; var dark = rnd() < 0.72;
-      cx.strokeStyle = maple ? (dark ? 'rgba(150,108,65,' : 'rgba(245,228,200,') + (0.08 + rnd() * 0.22) + ')' : (dark ? 'rgba(32,18,10,' : 'rgba(150,108,80,') + (0.08 + rnd() * 0.28) + ')';
+      cx.strokeStyle = maple ? (dark ? 'rgba(186,132,78,' : 'rgba(250,232,204,') + (0.04 + rnd() * 0.12) + ')' : (dark ? 'rgba(32,18,10,' : 'rgba(150,108,80,') + (0.08 + rnd() * 0.28) + ')';
       cx.lineWidth = 0.6 + rnd() * (dark ? 2.2 : 1.4);
       cx.beginPath();
       for (y = 0; y <= S; y += 6) cx.lineTo(x0 + warp(y, x0) + Math.sin(y / (9 + rnd() * 2)) * 0.25, y);
@@ -602,7 +602,7 @@ import { MeshoptDecoder } from 'https://esm.sh/three@0.158.0/examples/jsm/libs/m
     }
     for (i = 0; i < 2600; i++) {
       x0 = rnd() * S; y = rnd() * S;
-      cx.fillStyle = maple ? 'rgba(140,100,60,0.18)' : 'rgba(20,10,5,0.28)';
+      cx.fillStyle = maple ? 'rgba(160,110,64,0.16)' : 'rgba(20,10,5,0.28)';
       cx.fillRect(x0 + warp(y, x0), y, 0.8, 2 + rnd() * 6);
     }
     var t = new THREE.CanvasTexture(cv);
@@ -613,11 +613,11 @@ import { MeshoptDecoder } from 'https://esm.sh/three@0.158.0/examples/jsm/libs/m
   function makeMagsafe() {
     var M = msMaterials(), g = new THREE.Group(), maple = msWoodKey() === 'maple';
     var TILT = 0.26, OY = 1.0, OZ = 4.7, R = 4.55, WH = 12.41, PV = WH - R;
-    var powder = withEnv(new THREE.MeshStandardMaterial({ color: 0x222325, roughness: 0.7, metalness: 0.15, envMapIntensity: 0.6 }));
-    var leather = withEnv(new THREE.MeshStandardMaterial({ color: 0x0e0e0f, roughness: 0.78, metalness: 0, envMapIntensity: 0.6, bumpMap: leatherTex(), bumpScale: 0.3 }));
+    var powder = withEnv(new THREE.MeshStandardMaterial(maple ? { color: 0x9a9c9f, roughness: 0.72, metalness: 0.4, envMapIntensity: 0.7 } : { color: 0x222325, roughness: 0.7, metalness: 0.15, envMapIntensity: 0.6 }));
+    var leather = withEnv(new THREE.MeshStandardMaterial({ color: maple ? 0xc65a16 : 0x0e0e0f, roughness: 0.78, metalness: 0, envMapIntensity: maple ? 0.35 : 0.6, bumpMap: leatherTex(), bumpScale: 0.3 }));
     leather.bumpMap.repeat.set(0.35, 0.35);
-    var steel = withEnv(new THREE.MeshStandardMaterial({ color: 0x77797c, roughness: 0.45, metalness: 0.9, envMapIntensity: 0.8 }));
-    var alu = withEnv(new THREE.MeshStandardMaterial({ color: 0xb4b6b9, roughness: 0.42, metalness: 0.85, envMapIntensity: 0.7 }));
+    var steel = withEnv(new THREE.MeshStandardMaterial({ color: maple ? 0xa6a8ab : 0x77797c, roughness: 0.45, metalness: maple ? 0.75 : 0.9, envMapIntensity: 0.8 }));
+    var alu = withEnv(new THREE.MeshStandardMaterial({ color: 0x8e9093, roughness: 0.62, metalness: 0.6, envMapIntensity: 0.7 }));
     var white = withEnv(new THREE.MeshStandardMaterial({ color: 0xc4c4c1, roughness: 0.6, envMapIntensity: 0.35 }));
     var face = maple ? M.wood : photoWood('magsafe-walnut-clean.jpg', 'brightness(0.7) saturate(0.82) contrast(1.06)', 0.58, null, { x: 0.5, y: 0.922, w: 0.27, k: 1, c: '#0c0503', a: 0.95, lo: '#a87a60' }), core = maple ? M.wood : photoWood('dock-walnut.jpg', 'brightness(0.72) saturate(0.9)', 0.62);
     face.side = core.side = THREE.DoubleSide;
@@ -716,13 +716,13 @@ import { MeshoptDecoder } from 'https://esm.sh/three@0.158.0/examples/jsm/libs/m
     var pts = [A, B, L(PV - 4.5, 1.0), L(2.9, 0.1), P3(0, 2.75, 3.05), P3(0, 1.95, 2.6), P3(0, 1.1, 2.45), P3(0, 0.45, 1.6), P3(0, 0.34, -2), P3(0, 0.34, -5.9), P3(0.15, 0.24, -7.1), P3(0.75, 0.15, -8.6), P3(2.3, 0.15, -10.1), P3(5, 0.15, -11.2), P3(9, 0.15, -11.8), P3(15, 0.15, -12)];
     add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, false, 'centripetal'), 200, 0.14, 12, false), white);
     if (maple) {
-      face = withEnv(M.wood.clone()); face.envMapIntensity = 0.2; face.color.set(0xd2d2d2);
+      face = withEnv(M.wood.clone()); face.envMapIntensity = 0.2; face.color.set(0xe6dfd6);
       var src = M.wood.map.image, fc = document.createElement('canvas'); fc.width = 1024; fc.height = 1396;
       var fx = fc.getContext('2d'); fx.drawImage(src, 0, 0, 1024, 1396);
       face.map = new THREE.CanvasTexture(fc); face.map.colorSpace = THREE.SRGBColorSpace; face.map.anisotropy = 16;
       up.children.forEach(function (o) { if (o.material === M.wood && o !== wall) o.material = face; });
       var pi = new Image(); pi.crossOrigin = 'anonymous';
-      pi.onload = function () { fx.globalAlpha = 0.8; fx.drawImage(pi, 512 + 0.3 * 112 - 134, 1396 - 0.95 * 112 - 34, 268, 68); face.map.needsUpdate = true; invalidate(); };
+      pi.onload = function () { var pc = document.createElement('canvas'); pc.width = pi.width; pc.height = pi.height; var px = pc.getContext('2d'); px.drawImage(pi, 0, 0); px.globalCompositeOperation = 'source-in'; px.fillStyle = '#6a4526'; px.fillRect(0, 0, pc.width, pc.height); fx.globalAlpha = 0.85; fx.drawImage(pc, 512 + 0.3 * 112 - 134, 1396 - 0.95 * 112 - 34, 268, 68); face.map.needsUpdate = true; invalidate(); };
       pi.src = ASSETS + 'assets/print.png';
     }
     var ph = setGadget(makeIPhone());
