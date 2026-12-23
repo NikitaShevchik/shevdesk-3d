@@ -30,7 +30,7 @@
 
   var css = document.createElement('style');
   css.textContent =
-    '.sd3d-btn{display:flex!important;align-items:center;justify-content:center;gap:8px;width:100%;max-width:360px;min-height:45px;margin:12px 0 0;padding:0 18px!important;border:1px solid var(--sd3d-c,#262626)!important;border-radius:5px;background:#fff!important;color:var(--sd3d-c,#262626)!important;font-family:Comfortaa,Arial,sans-serif;font-size:14px;font-weight:700;line-height:1.2;cursor:pointer;transition:background .2s,color .2s}' +
+    '.sd3d-btn{display:flex!important;box-sizing:border-box!important;align-items:center;justify-content:center;gap:8px;width:100%;max-width:360px;min-height:45px;margin:12px 0 0;padding:0 18px!important;border:1px solid var(--sd3d-c,#262626)!important;border-radius:5px;background:#fff!important;color:var(--sd3d-c,#262626)!important;font-family:Comfortaa,Arial,sans-serif;font-size:14px;font-weight:700;line-height:1.2;cursor:pointer;transition:background .2s,color .2s}' +
     '.sd3d-btn:hover{background:var(--sd3d-c,#262626)!important;color:#fff!important}' +
     '.sd3d-btn svg{width:18px;height:18px;flex:none}' +
     '.sd3d-btn{position:relative!important;overflow:visible!important}' +
