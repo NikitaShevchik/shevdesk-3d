@@ -26,6 +26,9 @@
   .sdc__sw--pwhite { background: linear-gradient(135deg, #fff, #e4e4e2); }
   .sdc__sw--pgrey { background: linear-gradient(135deg, #b3b5b8, #8d9093); }
   .sdc__sw--pblack { background: linear-gradient(135deg, #3b3b3e, #121213); }
+  .sdc__sw--psand { background: linear-gradient(135deg, #d8c7ab, #b9a585); }
+  .sdc__sw--polive { background: linear-gradient(135deg, #848d6e, #5d6549); }
+  .sdc__sw--pblue { background: linear-gradient(135deg, #5a7391, #33475f); }
   .sdc__scenes .sdc__deskbtn { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 6px 16px 6px 7px; border: 0; background: rgba(255,255,255,.95); box-shadow: 0 6px 22px rgba(0,0,0,.22); color: #222; text-align: left; transition: box-shadow .2s; }
   .sdc__scenes .sdc__deskbtn:hover { box-shadow: 0 8px 28px rgba(0,0,0,.34); }
   .sdc__deskbtn svg { transition: transform .22s; }
@@ -1509,10 +1512,11 @@ import { MeshoptDecoder } from 'https://esm.sh/three@0.158.0/examples/jsm/libs/m
     blackoak: Object.assign(deskCfg('oak_veneer_01', 0xffffff, 0x1b1b1d, DARK), { filter: 'grayscale(1) invert(1) contrast(2.4) brightness(0.38)', key: 'blackoak', rough: 0.4, sunColor: 0xf4f6ff, sun: 2.6, hemi: 0.35 }),
     black: Object.assign(deskCfg('dark_wood', 0x5c5652, 0x141416, DARK), { deskEnv: 0.4 })
   };
-  [['maple', 'white_maple_veneer', LIGHT, null, 0xb2b0aa], ['paleoak', 'oak_veneer_03', LIGHT, null, 0xb4b0ac], ['bamboo', 'bamboo_veneer', LIGHT, null, 0xb8b6b0], ['olive', 'olive_veneer', LIGHT, null, 0xb6b2ac], ['natash', 'ash_veneer', LIGHT, null, 0xb8b6b2], ['okoume', 'okoume_veneer', LIGHT, null, 0xb8b2ac], ['cherry', 'cherry_veneer', LIGHT, null, 0xb8b2aa],
-    ['teak', 'teak_veneer', LIGHT, null, 0xcac6c0], ['euwalnut', 'european_walnut_veneer_04', LIGHT, null, 0xb0aca8], ['smoked', 'smoked_walnut_veneer', LIGHT, null, 0xc0bcb8], ['sapele', 'sapele_veneer', LIGHT, { turn: true }, 0xb0a8a4], ['parquet', 'herringbone_parquet', LIGHT, null, 0xd0d0d0],
-    ['greyoak', 'grey_oak_veneer_01', LIGHT, { filter: 'grayscale(.85) brightness(.86)', key: 'greyoak' }, 0xaeb0b2], ['mocha', 'mocha_oak_veneer', LIGHT, null, 0xaeaeae], ['darkwalnut', 'american_walnut_veneer', DARK, null, 0x8e9298], ['bogoak', 'black_oak_veneer', DARK, null, 0x908e8a],
+  [['maple', 'white_maple_veneer', LIGHT, null, 0xb2b0aa], ['paleoak', 'oak_veneer_03', LIGHT, null, 0xb4b0ac], ['bamboo', 'bamboo_veneer', LIGHT, null, 0xb8b6b0], ['olive', 'olive_veneer', LIGHT, null, 0xb6b2ac], ['natash', 'ash_veneer', LIGHT, null, 0xb8b6b2], ['okoume', 'okoume_veneer', LIGHT, null, 0xb8b2ac], ['cherry', 'cherry_veneer', LIGHT, null, 0xb8b2aa], ['honeyoak', 'silver_oak_veneer_01', LIGHT, null, 0xb4aea6],
+    ['teak', 'teak_veneer', LIGHT, null, 0xcac6c0], ['euwalnut', 'european_walnut_veneer_04', LIGHT, null, 0xb0aca8], ['smoked', 'smoked_walnut_veneer', LIGHT, null, 0xc0bcb8], ['sapele', 'sapele_veneer', LIGHT, { turn: true }, 0xb0a8a4], ['parquet', 'herringbone_parquet', LIGHT, null, 0xd0d0d0], ['redwood', 'rosewood_veneer_02', LIGHT, null, 0xaca4a0], ['striped', 'black_walnut_veneer_02', LIGHT, null, 0xb8b2ae],
+    ['greyoak', 'grey_oak_veneer_01', LIGHT, { filter: 'grayscale(.85) brightness(.86)', key: 'greyoak' }, 0xaeb0b2], ['mocha', 'mocha_oak_veneer', LIGHT, null, 0xaeaeae], ['darkwalnut', 'american_walnut_veneer', DARK, null, 0x8e9298], ['bogoak', 'black_oak_veneer', DARK, null, 0x908e8a], ['graphite', 'flamed_black_veneer', DARK, null, 0x8c8e92], ['ebony', 'smoke_speckled_veneer', DARK, null, 0x98948f],
     ['pwhite', 'plastic_white', LIGHT, { solid: true, rough: 0.42 }, 0xb9b9b8], ['pgrey', 'plastic_grey', LIGHT, { solid: true, rough: 0.45 }, 0x7c7e81], ['pblack', 'plastic_black', DARK, { solid: true, rough: 0.6, deskEnv: 0.35, sunColor: 0xf4f6ff, sun: 1.7 }, 0x1b1b1d],
+    ['psand', 'plastic_sand', LIGHT, { solid: true, rough: 0.6 }, 0xa8967a], ['polive', 'plastic_olive', LIGHT, { solid: true, rough: 0.6 }, 0x59614a], ['pblue', 'plastic_blue', LIGHT, { solid: true, rough: 0.6 }, 0x33465c],
     ['mwhite', 'marble_white', LIGHT, { own: true, span: 200, rough: 0.3 }, 0xb4b4b4], ['mblack', 'marble_black', DARK, { own: true, span: 200, rough: 0.2 }], ['concrete', 'concrete', LIGHT, { own: true, span: 160, rough: 0.8 }, 0xb8b8b8]
   ].forEach(function (d) { SCENES[d[0]] = Object.assign(deskCfg(d[1], d[4] || 0xffffff, d[2] === DARK ? 0x1b1b1d : 0xe6e2dc, d[2]), d[3]); });
   var setup = 'all';
@@ -1870,10 +1874,10 @@ import { MeshoptDecoder } from 'https://esm.sh/three@0.158.0/examples/jsm/libs/m
   });
   var DESKS = [
     ['', [['studio', 'Студия', '']]],
-    ['Светлое дерево', [['maple', 'Клён', 'white_maple_veneer'], ['paleoak', 'Белёный дуб', 'oak_veneer_03'], ['oak', 'Дуб', 'oak_veneer_01'], ['bamboo', 'Бамбук', 'bamboo_veneer'], ['olive', 'Олива', 'olive_veneer'], ['natash', 'Ясень', 'ash_veneer'], ['okoume', 'Окуме', 'okoume_veneer'], ['cherry', 'Вишня', 'cherry_veneer']]],
-    ['Тёплое дерево', [['teak', 'Тик', 'teak_veneer'], ['walnut', 'Орех', 'wood_table_001'], ['euwalnut', 'Евро-орех', 'european_walnut_veneer_04'], ['smoked', 'Копчёный орех', 'smoked_walnut_veneer'], ['sapele', 'Сапеле', 'sapele_veneer'], ['rosewood', 'Палисандр', 'rosewood_veneer1'], ['parquet', 'Ёлочка', 'herringbone_parquet']]],
-    ['Серое и тёмное дерево', [['greyoak', 'Серый дуб', 'grey_oak_veneer_01'], ['ash', 'Серый ясень', 'kitchen_wood'], ['mocha', 'Дуб мокко', 'mocha_oak_veneer'], ['darkwalnut', 'Тёмный орех', 'american_walnut_veneer'], ['bogoak', 'Морёный дуб', 'black_oak_veneer'], ['blackoak', 'Чёрный дуб', 'oak_veneer_01'], ['black', 'Чёрное дерево', 'dark_wood']]],
-    ['Пластик', [['pwhite', 'Белый', ''], ['pgrey', 'Серый', ''], ['pblack', 'Чёрный', '']]],
+    ['Светлое дерево', [['maple', 'Клён', 'white_maple_veneer'], ['paleoak', 'Белёный дуб', 'oak_veneer_03'], ['oak', 'Дуб', 'oak_veneer_01'], ['bamboo', 'Бамбук', 'bamboo_veneer'], ['olive', 'Олива', 'olive_veneer'], ['natash', 'Ясень', 'ash_veneer'], ['okoume', 'Окуме', 'okoume_veneer'], ['cherry', 'Вишня', 'cherry_veneer'], ['honeyoak', 'Медовый дуб', 'silver_oak_veneer_01']]],
+    ['Тёплое дерево', [['teak', 'Тик', 'teak_veneer'], ['walnut', 'Орех', 'wood_table_001'], ['euwalnut', 'Евро-орех', 'european_walnut_veneer_04'], ['smoked', 'Копчёный орех', 'smoked_walnut_veneer'], ['sapele', 'Сапеле', 'sapele_veneer'], ['rosewood', 'Палисандр', 'rosewood_veneer1'], ['parquet', 'Ёлочка', 'herringbone_parquet'], ['redwood', 'Красное дерево', 'rosewood_veneer_02'], ['striped', 'Полосатый орех', 'black_walnut_veneer_02']]],
+    ['Серое и тёмное дерево', [['greyoak', 'Серый дуб', 'grey_oak_veneer_01'], ['ash', 'Серый ясень', 'kitchen_wood'], ['mocha', 'Дуб мокко', 'mocha_oak_veneer'], ['darkwalnut', 'Тёмный орех', 'american_walnut_veneer'], ['bogoak', 'Морёный дуб', 'black_oak_veneer'], ['blackoak', 'Чёрный дуб', 'oak_veneer_01'], ['black', 'Чёрное дерево', 'dark_wood'], ['graphite', 'Графит', 'flamed_black_veneer'], ['ebony', 'Эбен', 'smoke_speckled_veneer']]],
+    ['Пластик', [['pwhite', 'Белый', ''], ['pgrey', 'Серый', ''], ['pblack', 'Чёрный', ''], ['psand', 'Песочный', ''], ['polive', 'Оливковый', ''], ['pblue', 'Синий', '']]],
     ['Камень', [['mwhite', 'Белый мрамор', 'marble_white'], ['mblack', 'Чёрный мрамор', 'marble_black'], ['concrete', 'Бетон', 'concrete']]]
   ];
   var deskEl = document.getElementById('sdcDesk'), deskBtn = document.getElementById('sdcDeskBtn'), deskMenu = document.getElementById('sdcDeskMenu');
