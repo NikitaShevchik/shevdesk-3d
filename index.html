@@ -1550,7 +1550,7 @@ import { MeshoptDecoder } from 'https://esm.sh/three@0.158.0/examples/jsm/libs/m
           t.image = cv; t.needsUpdate = true;
         }
         done();
-      }, undefined, function () { m[d[0]] = null; done(); });
+      }, undefined, function () { m[d[0]] = null; m.userData.failed = true; done(); });
       if (d[2]) t.colorSpace = THREE.SRGBColorSpace;
       t.wrapS = t.wrapT = cfg.own ? THREE.MirroredRepeatWrapping : THREE.RepeatWrapping;
       if (cfg.turn) t.rotation = Math.PI / 2;
@@ -1559,8 +1559,9 @@ import { MeshoptDecoder } from 'https://esm.sh/three@0.158.0/examples/jsm/libs/m
     });
     return m;
   }
-  function deskMat(cfg) {
-    var wk = cfg.key || cfg.wood;
+  function deskMat(cfg, retry) {
+    var wk = cfg.key || cfg.wood, old = woodCache[wk];
+    if (retry && old && old.userData.failed && !old.userData.pending) { old.dispose(); woodCache[wk] = null; }
     return woodCache[wk] || (woodCache[wk] = woodMats(cfg));
   }
   function preloadDesks() {
@@ -1892,7 +1893,9 @@ import { MeshoptDecoder } from 'https://esm.sh/three@0.158.0/examples/jsm/libs/m
       b.innerHTML = '<i class="sdc__sw"></i><b>' + (d[0] === 'studio' ? 'Студия, без стола' : d[1]) + '</b><svg viewBox="0 0 14 14" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m2.5 7.5 3 3 6-7"/></svg>';
       b.setAttribute('aria-selected', d[0] === 'studio');
       lazySw.push(function () { swatch(b.firstElementChild, d); });
-      b.addEventListener('pointerenter', function () { if (SCENES[d[0]].wood) deskMat(SCENES[d[0]]); });
+      var hover;
+      b.addEventListener('pointerenter', function () { clearTimeout(hover); if (SCENES[d[0]].wood) hover = setTimeout(function () { deskMat(SCENES[d[0]]); }, 150); });
+      b.addEventListener('pointerleave', function () { clearTimeout(hover); });
       b.addEventListener('click', function () {
         swatch(document.getElementById('sdcDeskSw'), d);
         document.getElementById('sdcDeskName').textContent = full;
@@ -1925,14 +1928,15 @@ import { MeshoptDecoder } from 'https://esm.sh/three@0.158.0/examples/jsm/libs/m
       document.getElementById('sdcSetups').classList.toggle('is-shown', sceneName !== 'studio' && !ONLYC());
       var cfg = SCENES[sceneName];
       if (cfg.wood) {
-        var m = deskMat(cfg), want = sceneName;
+        var m = deskMat(cfg, true), want = sceneName;
         if (m.userData.pending > 0) {
           showLoader('Загружаем стол', true);
           loaderBar.style.width = '60%'; loaderPct.textContent = '';
-          m.userData.waiters.push(function () { hideLoader(); if (sceneName === want) applyScene(); });
+          m.userData.waiters.push(function () { if (sceneName !== want) return; hideLoader(); applyScene(); });
           return;
         }
       }
+      if (booted) hideLoader();
       applyScene();
     });
   });
