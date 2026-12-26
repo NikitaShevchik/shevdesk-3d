@@ -14,13 +14,29 @@ https://nikitashevchik.github.io/shevdesk-3d/?kind=pad&w=80&h=40&color=dark
 
 | Param | Values |
 |---|---|
-| `kind` | `pad`, `coasters`, `bundle` (pad + 4 coasters) |
-| `w`, `h` | pad size in cm (20–200 × 20–100) |
+| `kind` | what to show, see below; default `pad` |
+| `w`, `h` | pad size in cm (20–200 × 20–100), for kinds with a pad |
 | `color` | `dark`, `light`, `pink`, `white` |
 | `tex` | your own top texture, `https://…` image with CORS (replaces `color`) |
 | `tag` | with `tex`: `none`, `print`, `leather`, `fabric` |
+| `wood` | `maple` for `laptopstand` and `magsafe`, `bamboo` for `ipadstand`; walnut otherwise |
 | `embed` | `1` — fullscreen mode with a close button for an iframe |
 | `t` | title shown in embed mode |
+
+| `kind` | Product |
+|---|---|
+| `pad` | desk pad |
+| `coasters` | 4 felt coasters |
+| `bundle` | pad + 4 felt coasters |
+| `bamboo1` | one bamboo coaster |
+| `bamboo` | pad + 2 bamboo coasters |
+| `laptopstand` | laptop stand |
+| `monitorstand` | monitor stand |
+| `shelf` | desk shelf |
+| `dock`, `dockblack` | vertical laptop dock, walnut or black |
+| `ipadstand` | iPad stand |
+| `wrist` | wrist rest |
+| `magsafe` | MagSafe phone stand |
 
 In embed mode the close button sends `postMessage({ sd3d: 'close' })` to the parent page.
 
