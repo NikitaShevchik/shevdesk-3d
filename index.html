@@ -359,7 +359,9 @@ import { MeshoptDecoder } from 'https://esm.sh/three@0.158.0/examples/jsm/libs/m
   if (EMBED) {
     root.classList.add('sdc--embed');
     document.getElementById('sdcTitle').textContent = Q.get('t') || 'Shev Desk';
-    document.getElementById('sdcClose').addEventListener('click', function () { parent.postMessage({ sd3d: 'close' }, '*'); });
+    var closeEmbed = function () { parent.postMessage({ sd3d: 'close' }, '*'); };
+    document.getElementById('sdcClose').addEventListener('click', closeEmbed);
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeEmbed(); });
   }
   root.querySelectorAll('.sdc__color').forEach(function (x) { x.classList.toggle('is-on', x.dataset.color === color); });
 
