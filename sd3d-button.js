@@ -37,18 +37,24 @@
     '.sd3d-btn::after{content:"NEW";position:absolute;top:-9px;right:-9px;padding:4px 8px 3px;border-radius:999px;background:#e5322d;color:#fff;font:700 10px/1 Comfortaa,Arial,sans-serif;letter-spacing:.06em;box-shadow:0 3px 10px rgba(229,50,45,.35);pointer-events:none}' +
     '.sd3d-modal{position:fixed;inset:0;z-index:2147483000;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .25s}' +
     '.sd3d-modal.is-on{opacity:1}' +
+    '.sd3d-modal:focus{outline:none}' +
     '.sd3d-modal iframe{width:min(1200px,94vw);height:min(760px,88vh);border:0;border-radius:16px;background:#eee;box-shadow:0 20px 60px rgba(0,0,0,.35)}' +
     '@media (max-width:760px){.sd3d-modal iframe{width:100vw;height:100%;border-radius:0}}';
   document.head.appendChild(css);
 
   var ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 2 3 7v10l9 5 9-5V7z"/><path d="m3 7 9 5 9-5M12 12v10"/></svg>';
 
-  function open(p, title) {
+  function open(p, title, trigger) {
     var q = 'embed=1&kind=' + p.kind + '&w=' + p.w + '&h=' + p.h + '&color=' + p.color + (p.wood ? '&wood=' + p.wood : '') + '&t=' + encodeURIComponent(title);
     var m = document.createElement('div');
     m.className = 'sd3d-modal';
+    m.tabIndex = -1;
+    m.setAttribute('role', 'dialog');
+    m.setAttribute('aria-modal', 'true');
+    m.setAttribute('aria-label', '3D-просмотр: ' + title);
     m.innerHTML = '<iframe allow="fullscreen" title="3D-просмотр"></iframe>';
-    m.querySelector('iframe').src = VIEWER + '?' + q;
+    var frame = m.querySelector('iframe');
+    frame.src = VIEWER + '?' + q;
     var prevOverflow = document.documentElement.style.overflow;
     document.documentElement.style.overflow = 'hidden';
     function close() {
@@ -56,14 +62,16 @@
       document.documentElement.style.overflow = prevOverflow;
       window.removeEventListener('message', onMsg);
       document.removeEventListener('keydown', onKey);
+      if (trigger && trigger.isConnected) trigger.focus({ preventScroll: true });
       setTimeout(function () { m.remove(); }, 250);
     }
-    function onMsg(e) { if (e.data && e.data.sd3d === 'close') close(); }
+    function onMsg(e) { if (e.source === frame.contentWindow && e.data && e.data.sd3d === 'close') close(); }
     function onKey(e) { if (e.key === 'Escape') close(); }
     m.addEventListener('click', function (e) { if (e.target === m) close(); });
     window.addEventListener('message', onMsg);
     document.addEventListener('keydown', onKey);
     document.body.appendChild(m);
+    m.focus({ preventScroll: true });
     requestAnimationFrame(function () { m.classList.add('is-on'); });
   }
 
@@ -96,7 +104,7 @@
       b.className = 'sd3d-btn';
       b.dataset.title = title;
       b.innerHTML = ICON + '<span>Посмотреть на столе в 3D</span>';
-      b.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); open(p, title); });
+      b.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); open(p, title, b); });
       var anchor = box.querySelector('.js-store-buttons-wrapper, .t-store__prod-popup__btn-wrapper, .t-store__card__btns-wrapper');
       if (anchor) anchor.parentNode.insertBefore(b, anchor.nextSibling);
       else nameEl.parentNode.insertBefore(b, nameEl.nextSibling);
